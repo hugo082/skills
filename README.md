@@ -7,27 +7,27 @@ This repository is my personal [skills.sh](https://skills.sh/) style knowledge b
 ## Installation
 
 ```bash
-vpx skills add https://github.com/hugo082/skills
+vp dlx skills add https://github.com/hugo082/skills
 # Or
-vpx skills add https://github.com/hugo082/skills --skill domain-driven-design
-vpx skills add https://github.com/hugo082/skills --skill domain-driven-design-for-typescript
-vpx skills add https://github.com/hugo082/skills --skill prd
-vpx skills add https://github.com/hugo082/skills --skill research-questions
-vpx skills add https://github.com/hugo082/skills --skill research
-vpx skills add https://github.com/hugo082/skills --skill root-cause
-vpx skills add https://github.com/hugo082/skills --skill system-architecture
-vpx skills add https://github.com/hugo082/skills --skill program-design
-vpx skills add https://github.com/hugo082/skills --skill v-slices
-vpx skills add https://github.com/hugo082/skills --skill work
-vpx skills add https://github.com/hugo082/skills --skill orchestrate
-vpx skills add https://github.com/hugo082/skills --skill orca-wk-prd
-vpx skills add https://github.com/hugo082/skills --skill orca-wk-task
+vp dlx skills add https://github.com/hugo082/skills --skill domain-driven-design
+vp dlx skills add https://github.com/hugo082/skills --skill domain-driven-design-for-typescript
+vp dlx skills add https://github.com/hugo082/skills --skill prd
+vp dlx skills add https://github.com/hugo082/skills --skill research-questions
+vp dlx skills add https://github.com/hugo082/skills --skill research
+vp dlx skills add https://github.com/hugo082/skills --skill root-cause
+vp dlx skills add https://github.com/hugo082/skills --skill system-architecture
+vp dlx skills add https://github.com/hugo082/skills --skill program-design
+vp dlx skills add https://github.com/hugo082/skills --skill v-slices
+vp dlx skills add https://github.com/hugo082/skills --skill work
+vp dlx skills add https://github.com/hugo082/skills --skill orchestrate
+vp dlx skills add https://github.com/hugo082/skills --skill orca-wk-prd
+vp dlx skills add https://github.com/hugo082/skills --skill orca-wk-task
 ```
 
 ### `anti-slop`
 
 ```text
-Install anti-slop rules in this repository: run `vpx skills use hugo082/skills@anti-slop` and follow the instructions. Do not add the skill to this repository.
+Install anti-slop rules in this repository: run `vp dlx skills use hugo082/skills@anti-slop` and follow the instructions. Do not add the skill to this repository.
 ```
 
 ## Project overlays
