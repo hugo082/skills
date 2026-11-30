@@ -10,7 +10,7 @@ hooks:
   PreCompact:
     - hooks:
         - type: command
-          command: "echo 'Keep verbatim: the planning worktree path, the orchestrate skill directory, and that the Run state is in the state.json of the Run directory (scripts/run.js dir). After compaction, read that state.json before acting.'"
+          command: "echo 'Keep verbatim: the planning worktree path, the orchestrate skill directory, the tracking entity (the key of the Run Houston Mission), and that the Run state is in the state.json of the Run directory (scripts/run.js dir). After compaction, read that state.json and the open Requests (houston thread list --kind request) before acting.'"
   SessionStart:
     - matcher: compact
       hooks:
@@ -69,7 +69,7 @@ directory.
    prompt:
    1. Resolve the **tracking entity**: the one the input gives, else a new item titled after the
       outcome.
-   2. Start the status page.
+   2. Connect to Houston.
    3. Resolve the **document destination**: the input, else the repo
       convention. None found → ask the user as an input decision, with
       `documentDestination` published as `unresolved` until answered.
@@ -77,10 +77,10 @@ directory.
       `document destination: <destination>` in the Run log.
    5. Start the First tasks.
 
-**Resume.** Start the status page. Read the Run log, the state.json
-of the Run directory, the open messages, the tracker's roadmap, every
-task worktree, and every task PR and its base. Handle every open
-message. Start a fresh worker for
+**Resume.** Connect to Houston. Read the Run log, the state.json
+of the Run directory, the open Requests, the messages not acked, the
+tracker's roadmap, every task worktree, and every task PR and its
+base. Handle every message not acked. Start a fresh worker for
 every task whose worker was live, in its existing worktree. Schedule
 every open monitor task's next measurement; one already due → start
 its Monitor worker.
@@ -230,14 +230,15 @@ meanwhile, after:
   - `done` or `failed` → Settlement.
 - `orchestrate: measure <task id>` → start that task's Monitor worker.
 - The answer wait completes with lines
-  `message <id> · item <n>: <answer>` → each answers waiting item
-  `<n>`. Close each message once handled; start the answer wait
-  again.
-- The answer wait completes with `mail: no message`, or ends any
-  other way → start the answer wait again.
-- A user message, or a line `<n>: <answer>` answering waiting item
-  `<n>`:
-  - an answer → log it, then reply to the worker that asked;
+  `event <seq> · <type> · thread <id> · message <id> · <author>: <body>`
+  → a message in the thread of an open Request answers that Request;
+  any other message is a user message. Handle each, ack it with
+  `houston inbox ack <id>...`, then start the answer wait again.
+- The answer wait completes with `no event`, or ends any other way →
+  start the answer wait again.
+- A user message, in Houston or here:
+  - an answer to a Request → log it, reply to the live worker of the
+    Request's task, then resolve the Request;
   - any other instruction → log it; an input change goes to a Roadmap
     worker.
 
@@ -249,8 +250,9 @@ log, then reply with `SendMessage` to that worker.
 - **Approval request** → check it against the input's acceptance
   criteria, exclusions, and constraints, and the Run log.
   Reply approved, or with the required changes.
-- **Input decision** → add it as a waiting item. Reply once the
-  user's answer arrives, and log that answer in the Run log too.
+- **Input decision** → ask the user in a `decision` Request. Reply
+  once the user's answer arrives, and log that answer in the Run log
+  too.
 
 **Settlement.**
 
@@ -258,35 +260,60 @@ log, then reply with `SendMessage` to that worker.
   with the same inputs; missing again → failed.
 - A Roadmap worker fails, or a task fails again after a Roadmap
   worker handled its earlier failure → record the blocker on the
-  task's item and ask the user as an input decision.
+  task's item and ask the user in a `blocker` Request.
+- A change task's PR is ready and the merge policy gives the merge to
+  the user → ask the user in a `merge` Request.
 - A Monitor worker settles without the done signal → schedule the
   next Measure at; none left → the task failed with the last
   observation.
 
-## Status page
+## Houston
 
-`<skill dir>/scripts/run.js` with the planning worktree as the
-current directory:
+Houston is where the user sees the Run and answers it. The Run is one
+Houston Mission whose key is the tracking entity. What waits for the
+user exists only as the Mission's open Requests; the Run state does
+not repeat it.
 
-- **Start the status page** — `bun run.js start`; it prints the
-  page URL. Then start the answer wait.
-- **Answer wait** — `bun run.js mail wait`, as a background Bash
-  command (`run_in_background`). It marks the messages it prints as
-  read, and prints `mail: no message` after 110 minutes without one.
-  Keep exactly one in flight while the state is not complete.
-- **Close messages** — `bun run.js mail close <id>...`, once the
-  answer is logged and replied to the worker, or once you decide to
-  keep its item waiting.
-- **Open messages** — `bun run.js mail list`.
+- **Connect to Houston** — invoke the `houston` skill with the
+  arguments `<tracking entity> "<title>"`. Declare the Mission as it
+  says, with `--resume "cd <planning worktree> && claude --resume
+  ${CLAUDE_SESSION_ID} /orchestrate resume <tracking entity>"`. Then
+  publish the state and start the answer wait. A houston command
+  that says "no Houston session here" or that the session ended →
+  connect to Houston again.
 - **Publish the state** — pipe the Run state as JSON into
-  `bun run.js state publish`. It prints the errors of a state it
-  refuses.
+  `bun <skill dir>/scripts/run.js state publish`, with the planning
+  worktree as the current directory. It validates it, then publishes
+  the Mission status and a Markdown summary. It prints the errors of a
+  state it refuses; a refused state changes nothing in Houston.
+- **Ask the user** — one Request per input decision, PR to merge, or
+  blocker:
+  `houston thread open --request decision|merge|blocker --title "<one line>" --task <task id> --role <worker role>`,
+  with a Markdown body: for a decision, the question, the context, each
+  option and its consequences, and your recommendation; for a merge,
+  the PR link and "Reply `PR merged`, `PR closed`, `PR in the merge
+  queue`, or your own text"; for a blocker, what unblocks it.
+- **Open Requests** — `houston thread list --kind request`. Before each
+  publish, read the PR of each open `merge` Request with
+  `gh pr view <url> --json state`; merged or closed answers it.
+- **Resolve** — `houston thread resolve <thread>` once its answer is
+  handled, or once it is no longer needed. A Request the user closes
+  is no longer open: treat its question as withdrawn.
+- **Answer wait** — `houston inbox wait`, as a background Bash command
+  (`run_in_background`). Keep exactly one in flight while the state is
+  not complete.
+- **Attach** — each published document and each PR as a link with
+  `houston attachment add --url <url> --name "<name>"`, once; the Run
+  log file with `houston attachment add --file <Run log>` when the
+  state is complete.
+
+The `houston` skill checks the session when a turn ends: the keeper
+runs, every delivered message is acked, and `waiting on user` has an
+open Request.
 
 The Run state follows `references/state.schema.json`; each field's
 description says what it holds. Write fields marked Markdown in
-GitHub-flavored Markdown: lists, code, links, and emphasis. The status page shows each merge
-item's PR state; the user answers a merge item with `PR merged`,
-`PR closed`, `PR in the merge queue`, or their own text.
+GitHub-flavored Markdown: lists, code, links, and emphasis.
 
 ## End of turn
 
@@ -298,7 +325,7 @@ Before ending a turn in a Run:
 - The Run log published at the destination with every row.
 - The Run state published.
 
-End every turn with the line `**State:** <state> · <status page URL>`.
+End every turn with the line `**State:** <state> · <tracking entity>`.
 
 **States:**
 
@@ -307,6 +334,7 @@ End every turn with the line `**State:** <state> · <status page URL>`.
 - **running** — workers in flight.
 - **scheduled** — no worker in flight; every open task waits for a
   scheduled measurement.
-- **waiting on user** — progress needs a waiting item: an answer or a
-  merge.
-- **blocked** — no task can progress without an unresolved blocker.
+- **waiting on user** — progress needs an open `decision` or `merge`
+  Request.
+- **blocked** — no task can progress without an open `blocker`
+  Request.
