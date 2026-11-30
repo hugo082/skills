@@ -25,8 +25,21 @@ type RunState = {
   };
   workers: { id: string; task: string; role: string; worktree: string }[];
   scheduled: { task: string; at: string }[];
+  missionUrl?: string;
   updatedAt: string;
 };
+
+function missionUrl(): string | undefined {
+  const r = spawnSync("houston", ["mission", "show", "--json"], { encoding: "utf8" });
+  try {
+    return JSON.parse(r.stdout).mission?.url ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const stateLine = (s: RunState) =>
+  `**State:** ${s.state} · ${s.missionUrl ? `[${s.run.trackingEntity}](${s.missionUrl})` : s.run.trackingEntity}`;
 
 function worktreeRoot(path: string): string {
   const r = spawnSync("git", ["-C", path, "rev-parse", "--show-toplevel"], { encoding: "utf8" });
@@ -110,12 +123,13 @@ async function publishState(worktree?: string) {
       `houston mission state failed: ${(r.error?.message ?? r.stderr ?? r.stdout).trim()}\n` +
         'When it says "no Houston session here" or that the session ended, connect to Houston again, then publish again.',
     );
+  s.missionUrl = missionUrl();
   s.updatedAt = new Date().toISOString();
   mkdirSync(dir, { recursive: true });
   const f = files(dir);
   writeFileSync(`${f.state}.tmp`, JSON.stringify(s, null, 2));
   renameSync(`${f.state}.tmp`, f.state);
-  console.log(`state: ${s.state}\nmission: ${s.run.trackingEntity}`);
+  console.log(`state: ${s.state}\nmission: ${s.run.trackingEntity}\nstate line: ${stateLine(s)}`);
 }
 
 async function hookStop() {
@@ -127,7 +141,8 @@ async function hookStop() {
     console.log(JSON.stringify({ decision: "block", reason }));
     process.exit(0);
   };
-  const said = [...msg.matchAll(/^\*\*State:\*\* *(.+?) *(?:·.*)?$/gm)].at(-1)?.[1];
+  const line = [...msg.matchAll(/^\*\*State:\*\* *(.+?) *(?:·.*)?$/gm)].at(-1);
+  const said = line?.[1];
   if (said === "not started") return;
 
   const dir = runDir(input.cwd);
@@ -142,10 +157,8 @@ async function hookStop() {
     return block(
       "The Run state was not published this turn. Publish the current state with run.js state publish, then end the turn per End of turn.",
     );
-  if (said !== s.state)
-    return block(
-      `End the turn with the line **State:** ${s.state} · ${s.run.trackingEntity}, matching the published state.`,
-    );
+  if (said !== s.state || (s.missionUrl && !line?.[0].includes(`](${s.missionUrl})`)))
+    return block(`End the turn with the line ${stateLine(s)}, matching the published state.`);
   if (s.state !== "complete" && tasks < 1)
     return block(
       "No answer wait is in flight. Start houston inbox wait in the background, then end the turn.",

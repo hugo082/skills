@@ -111,6 +111,10 @@
         }
       }
     },
+    "missionUrl": {
+      "type": "string",
+      "description": "Set by state publish: the Mission's web client link, from houston mission show; absent when the workspace has no web client address."
+    },
     "updatedAt": {
       "type": "string",
       "description": "Set by state publish when it publishes the state."

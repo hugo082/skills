@@ -118,6 +118,11 @@ var schema11 = {
         },
       },
     },
+    missionUrl: {
+      type: "string",
+      description:
+        "Set by state publish: the Mission's web client link, from houston mission show; absent when the workspace has no web client address.",
+    },
     updatedAt: { type: "string", description: "Set by state publish when it publishes the state." },
   },
   allOf: [
@@ -131,7 +136,8 @@ var schema11 = {
     },
   ],
 };
-var func2 = require_ucs2length().default;
+var func2 = Object.prototype.hasOwnProperty;
+var func3 = require_ucs2length().default;
 var pattern0 = new RegExp("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}", "u");
 function validate10(
   data,
@@ -408,18 +414,7 @@ function validate10(
       errors++;
     }
     for (const key0 in data) {
-      if (
-        !(
-          key0 === "title" ||
-          key0 === "outcome" ||
-          key0 === "state" ||
-          key0 === "roadmap" ||
-          key0 === "run" ||
-          key0 === "workers" ||
-          key0 === "scheduled" ||
-          key0 === "updatedAt"
-        )
-      ) {
+      if (!func2.call(schema11.properties, key0)) {
         const err15 = {
           instancePath,
           schemaPath: "#/additionalProperties",
@@ -438,7 +433,7 @@ function validate10(
     if (data.title !== undefined) {
       let data4 = data.title;
       if (typeof data4 === "string") {
-        if (func2(data4) > 60) {
+        if (func3(data4) > 60) {
           const err16 = {
             instancePath: instancePath + "/title",
             schemaPath: "#/properties/title/maxLength",
@@ -453,7 +448,7 @@ function validate10(
           }
           errors++;
         }
-        if (func2(data4) < 1) {
+        if (func3(data4) < 1) {
           const err17 = {
             instancePath: instancePath + "/title",
             schemaPath: "#/properties/title/minLength",
@@ -487,7 +482,7 @@ function validate10(
     if (data.outcome !== undefined) {
       let data5 = data.outcome;
       if (typeof data5 === "string") {
-        if (func2(data5) < 1) {
+        if (func3(data5) < 1) {
           const err19 = {
             instancePath: instancePath + "/outcome",
             schemaPath: "#/properties/outcome/minLength",
@@ -547,7 +542,7 @@ function validate10(
     if (data.roadmap !== undefined) {
       let data7 = data.roadmap;
       if (typeof data7 === "string") {
-        if (func2(data7) < 1) {
+        if (func3(data7) < 1) {
           const err22 = {
             instancePath: instancePath + "/roadmap",
             schemaPath: "#/properties/roadmap/minLength",
@@ -669,7 +664,7 @@ function validate10(
         if (data8.trackingEntity !== undefined) {
           let data9 = data8.trackingEntity;
           if (typeof data9 === "string") {
-            if (func2(data9) < 1) {
+            if (func3(data9) < 1) {
               const err29 = {
                 instancePath: instancePath + "/run/trackingEntity",
                 schemaPath: "#/properties/run/properties/trackingEntity/minLength",
@@ -703,7 +698,7 @@ function validate10(
         if (data8.planningWorktree !== undefined) {
           let data10 = data8.planningWorktree;
           if (typeof data10 === "string") {
-            if (func2(data10) < 1) {
+            if (func3(data10) < 1) {
               const err31 = {
                 instancePath: instancePath + "/run/planningWorktree",
                 schemaPath: "#/properties/run/properties/planningWorktree/minLength",
@@ -737,7 +732,7 @@ function validate10(
         if (data8.runLog !== undefined) {
           let data11 = data8.runLog;
           if (typeof data11 === "string") {
-            if (func2(data11) < 1) {
+            if (func3(data11) < 1) {
               const err33 = {
                 instancePath: instancePath + "/run/runLog",
                 schemaPath: "#/properties/run/properties/runLog/minLength",
@@ -771,7 +766,7 @@ function validate10(
         if (data8.documentDestination !== undefined) {
           let data12 = data8.documentDestination;
           if (typeof data12 === "string") {
-            if (func2(data12) < 1) {
+            if (func3(data12) < 1) {
               const err35 = {
                 instancePath: instancePath + "/run/documentDestination",
                 schemaPath: "#/properties/run/properties/documentDestination/minLength",
@@ -805,7 +800,7 @@ function validate10(
         if (data8.mergePolicy !== undefined) {
           let data13 = data8.mergePolicy;
           if (typeof data13 === "string") {
-            if (func2(data13) < 1) {
+            if (func3(data13) < 1) {
               const err37 = {
                 instancePath: instancePath + "/run/mergePolicy",
                 schemaPath: "#/properties/run/properties/mergePolicy/minLength",
@@ -939,7 +934,7 @@ function validate10(
             if (data15.id !== undefined) {
               let data16 = data15.id;
               if (typeof data16 === "string") {
-                if (func2(data16) < 1) {
+                if (func3(data16) < 1) {
                   const err45 = {
                     instancePath: instancePath + "/workers/" + i0 + "/id",
                     schemaPath: "#/properties/workers/items/properties/id/minLength",
@@ -973,7 +968,7 @@ function validate10(
             if (data15.task !== undefined) {
               let data17 = data15.task;
               if (typeof data17 === "string") {
-                if (func2(data17) < 1) {
+                if (func3(data17) < 1) {
                   const err47 = {
                     instancePath: instancePath + "/workers/" + i0 + "/task",
                     schemaPath: "#/properties/workers/items/properties/task/minLength",
@@ -1007,7 +1002,7 @@ function validate10(
             if (data15.role !== undefined) {
               let data18 = data15.role;
               if (typeof data18 === "string") {
-                if (func2(data18) < 1) {
+                if (func3(data18) < 1) {
                   const err49 = {
                     instancePath: instancePath + "/workers/" + i0 + "/role",
                     schemaPath: "#/properties/workers/items/properties/role/minLength",
@@ -1041,7 +1036,7 @@ function validate10(
             if (data15.worktree !== undefined) {
               let data19 = data15.worktree;
               if (typeof data19 === "string") {
-                if (func2(data19) < 1) {
+                if (func3(data19) < 1) {
                   const err51 = {
                     instancePath: instancePath + "/workers/" + i0 + "/worktree",
                     schemaPath: "#/properties/workers/items/properties/worktree/minLength",
@@ -1161,7 +1156,7 @@ function validate10(
             if (data21.task !== undefined) {
               let data22 = data21.task;
               if (typeof data22 === "string") {
-                if (func2(data22) < 1) {
+                if (func3(data22) < 1) {
                   const err58 = {
                     instancePath: instancePath + "/scheduled/" + i1 + "/task",
                     schemaPath: "#/properties/scheduled/items/properties/task/minLength",
@@ -1258,11 +1253,11 @@ function validate10(
         errors++;
       }
     }
-    if (data.updatedAt !== undefined) {
-      if (typeof data.updatedAt !== "string") {
+    if (data.missionUrl !== undefined) {
+      if (typeof data.missionUrl !== "string") {
         const err64 = {
-          instancePath: instancePath + "/updatedAt",
-          schemaPath: "#/properties/updatedAt/type",
+          instancePath: instancePath + "/missionUrl",
+          schemaPath: "#/properties/missionUrl/type",
           keyword: "type",
           params: { type: "string" },
           message: "must be string",
@@ -1275,8 +1270,25 @@ function validate10(
         errors++;
       }
     }
+    if (data.updatedAt !== undefined) {
+      if (typeof data.updatedAt !== "string") {
+        const err65 = {
+          instancePath: instancePath + "/updatedAt",
+          schemaPath: "#/properties/updatedAt/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err65];
+        } else {
+          vErrors.push(err65);
+        }
+        errors++;
+      }
+    }
   } else {
-    const err65 = {
+    const err66 = {
       instancePath,
       schemaPath: "#/type",
       keyword: "type",
@@ -1284,9 +1296,9 @@ function validate10(
       message: "must be object",
     };
     if (vErrors === null) {
-      vErrors = [err65];
+      vErrors = [err66];
     } else {
-      vErrors.push(err65);
+      vErrors.push(err66);
     }
     errors++;
   }
@@ -1297,6 +1309,16 @@ function validate10(
 // orchestrate/scripts/src/run.ts
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "fs";
 import { basename, join } from "path";
+function missionUrl() {
+  const r = spawnSync("houston", ["mission", "show", "--json"], { encoding: "utf8" });
+  try {
+    return JSON.parse(r.stdout).mission?.url ?? undefined;
+  } catch {
+    return;
+  }
+}
+var stateLine = (s) =>
+  `**State:** ${s.state} \xB7 ${s.missionUrl ? `[${s.run.trackingEntity}](${s.missionUrl})` : s.run.trackingEntity}`;
 function worktreeRoot(path) {
   const r = spawnSync("git", ["-C", path, "rev-parse", "--show-toplevel"], { encoding: "utf8" });
   return realpathSync(r.status === 0 ? r.stdout.trim() : path);
@@ -1383,13 +1405,15 @@ async function publishState(worktree) {
 ` +
         'When it says "no Houston session here" or that the session ended, connect to Houston again, then publish again.',
     );
+  s.missionUrl = missionUrl();
   s.updatedAt = new Date().toISOString();
   mkdirSync(dir, { recursive: true });
   const f = files(dir);
   writeFileSync(`${f.state}.tmp`, JSON.stringify(s, null, 2));
   renameSync(`${f.state}.tmp`, f.state);
   console.log(`state: ${s.state}
-mission: ${s.run.trackingEntity}`);
+mission: ${s.run.trackingEntity}
+state line: ${stateLine(s)}`);
 }
 async function hookStop() {
   const input = JSON.parse(await Bun.stdin.text());
@@ -1400,7 +1424,8 @@ async function hookStop() {
     console.log(JSON.stringify({ decision: "block", reason }));
     process.exit(0);
   };
-  const said = [...msg.matchAll(/^\*\*State:\*\* *(.+?) *(?:\u00B7.*)?$/gm)].at(-1)?.[1];
+  const line = [...msg.matchAll(/^\*\*State:\*\* *(.+?) *(?:\u00B7.*)?$/gm)].at(-1);
+  const said = line?.[1];
   if (said === "not started") return;
   const dir = runDir(input.cwd);
   const f = files(dir);
@@ -1414,10 +1439,8 @@ async function hookStop() {
     return block(
       "The Run state was not published this turn. Publish the current state with run.js state publish, then end the turn per End of turn.",
     );
-  if (said !== s.state)
-    return block(
-      `End the turn with the line **State:** ${s.state} \xB7 ${s.run.trackingEntity}, matching the published state.`,
-    );
+  if (said !== s.state || (s.missionUrl && !line?.[0].includes(`](${s.missionUrl})`)))
+    return block(`End the turn with the line ${stateLine(s)}, matching the published state.`);
   if (s.state !== "complete" && tasks < 1)
     return block(
       "No answer wait is in flight. Start houston inbox wait in the background, then end the turn.",

@@ -284,8 +284,9 @@ not repeat it.
 - **Publish the state** — pipe the Run state as JSON into
   `bun <skill dir>/scripts/run.js state publish`, with the planning
   worktree as the current directory. It validates it, then publishes
-  the Mission status and a Markdown summary. It prints the errors of a
-  state it refuses; a refused state changes nothing in Houston.
+  the Mission status and a Markdown summary, and prints the state line
+  with the Mission link. It prints the errors of a state it refuses; a
+  refused state changes nothing in Houston.
 - **Ask the user** — one Request per input decision, PR to merge, or
   blocker:
   `houston thread open --request decision|merge|blocker --task <task id> --role <worker role>`,
@@ -326,7 +327,10 @@ Before ending a turn in a Run:
 - The Run log published at the destination with every row.
 - The Run state published.
 
-End every turn with the line `**State:** <state> · <tracking entity>`.
+End every turn with the line
+`**State:** <state> · [<tracking entity>](<Mission link>)`, as `state
+publish` prints it. The Mission link is the `url` of
+`houston mission show`; none → `**State:** <state> · <tracking entity>`.
 
 **States:**
 
