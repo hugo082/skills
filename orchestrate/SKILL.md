@@ -288,8 +288,9 @@ not repeat it.
   state it refuses; a refused state changes nothing in Houston.
 - **Ask the user** — one Request per input decision, PR to merge, or
   blocker:
-  `houston thread open --request decision|merge|blocker --title "<one line>" --task <task id> --role <worker role>`,
-  with a Markdown body: for a decision, the question, the context, each
+  `houston thread open --request decision|merge|blocker --task <task id> --role <worker role>`,
+  with a Markdown body whose first line says it in one line: for a
+  decision, the question, the context, each
   option and its consequences, and your recommendation; for a merge,
   the PR link and "Reply `PR merged`, `PR closed`, `PR in the merge
   queue`, or your own text"; for a blocker, what unblocks it.
