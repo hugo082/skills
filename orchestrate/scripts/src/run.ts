@@ -89,15 +89,15 @@ const STATUS: Record<RunState["state"], string> = {
 };
 
 function summary(s: RunState): string {
-  const parts = [`**${s.state}** · [roadmap](${s.roadmap})`, s.outcome];
+  const parts = [`**${s.state}** · [tracking entity](${s.roadmap})`, s.outcome];
   if (s.workers.length)
     parts.push(
       "**Workers**\n\n" +
-        s.workers.map((w) => `- task ${w.task} · ${w.role} · \`${w.id}\``).join("\n"),
+        s.workers.map((w) => `- task #${w.task} · ${w.role} · \`${w.id}\``).join("\n"),
     );
   if (s.scheduled.length)
     parts.push(
-      "**Scheduled**\n\n" + s.scheduled.map((m) => `- task ${m.task} · ${m.at}`).join("\n"),
+      "**Scheduled**\n\n" + s.scheduled.map((m) => `- task #${m.task} · ${m.at}`).join("\n"),
     );
   return parts.join("\n\n");
 }
@@ -184,6 +184,12 @@ async function hookSessionStart() {
     r.status === 0
       ? `\nOpen Requests of the Run's Houston Mission:\n${r.stdout.trim()}`
       : "\nThe open Requests could not be read. Run houston thread list --kind request before acting.",
+  );
+  const t = spawnSync("houston", ["task", "list"], { encoding: "utf8" });
+  console.log(
+    t.status === 0
+      ? `\nTasks of the Run's Houston Mission:\n${t.stdout.trim()}`
+      : "\nThe tasks could not be read. Run houston task list before acting.",
   );
 }
 

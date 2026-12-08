@@ -86,7 +86,7 @@ var schema11 = {
         required: ["id", "task", "role", "worktree"],
         properties: {
           id: { type: "string", minLength: 1, description: "The worker's subagent ID." },
-          task: { type: "string", minLength: 1, description: "The task id." },
+          task: { type: "string", minLength: 1, description: "The Houston task number." },
           role: {
             type: "string",
             minLength: 1,
@@ -103,7 +103,7 @@ var schema11 = {
     },
     scheduled: {
       type: "array",
-      description: "Each open monitor task's next scheduled measurement.",
+      description: "Each deferred monitor task's next scheduled measurement.",
       items: {
         type: "object",
         additionalProperties: false,
@@ -1360,13 +1360,13 @@ var STATUS = {
   complete: "complete",
 };
 function summary(s) {
-  const parts = [`**${s.state}** \xB7 [roadmap](${s.roadmap})`, s.outcome];
+  const parts = [`**${s.state}** \xB7 [tracking entity](${s.roadmap})`, s.outcome];
   if (s.workers.length)
     parts.push(
       `**Workers**
 
 ` +
-        s.workers.map((w) => `- task ${w.task} \xB7 ${w.role} \xB7 \`${w.id}\``).join(`
+        s.workers.map((w) => `- task #${w.task} \xB7 ${w.role} \xB7 \`${w.id}\``).join(`
 `),
     );
   if (s.scheduled.length)
@@ -1374,7 +1374,7 @@ function summary(s) {
       `**Scheduled**
 
 ` +
-        s.scheduled.map((m) => `- task ${m.task} \xB7 ${m.at}`).join(`
+        s.scheduled.map((m) => `- task #${m.task} \xB7 ${m.at}`).join(`
 `),
     );
   return parts.join(`
@@ -1469,6 +1469,15 @@ Open Requests of the Run's Houston Mission:
 ${r.stdout.trim()}`
       : `
 The open Requests could not be read. Run houston thread list --kind request before acting.`,
+  );
+  const t = spawnSync("houston", ["task", "list"], { encoding: "utf8" });
+  console.log(
+    t.status === 0
+      ? `
+Tasks of the Run's Houston Mission:
+${t.stdout.trim()}`
+      : `
+The tasks could not be read. Run houston task list before acting.`,
   );
 }
 function fail(msg) {

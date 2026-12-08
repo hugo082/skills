@@ -75,7 +75,7 @@
           "task": {
             "type": "string",
             "minLength": 1,
-            "description": "The task id."
+            "description": "The Houston task number."
           },
           "role": {
             "type": "string",
@@ -92,7 +92,7 @@
     },
     "scheduled": {
       "type": "array",
-      "description": "Each open monitor task's next scheduled measurement.",
+      "description": "Each deferred monitor task's next scheduled measurement.",
       "items": {
         "type": "object",
         "additionalProperties": false,
