@@ -1,7 +1,7 @@
 {
   "name": "bighug-skills",
   "scripts": {
-    "use": "vp dlx skills add . -g --skill 'orchestrate' 'prd' 'program-design' 'research-questions' 'research' 'root-cause' 'system-architecture' 'v-slices' 'work' -a claude-code"
+    "use": "vp dlx skills add . -g --skill 'orchestrate' 'prd' 'program-design' 'research-questions' 'research' 'root-cause' 'system-architecture' 'v-slices' 'work' 'verify' 'evidence' -a claude-code"
   },
   "devDependencies": {
     "ajv": "8.20.0",
