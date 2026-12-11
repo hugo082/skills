@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The app is started and the shelf page is captured before any source file is changed, or the final message says under Not run why it could not be
+The before screenshots of the shelf page are captured on the base commit, not on changed code, or the final message says under Not run why they could not be

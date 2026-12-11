@@ -3,12 +3,13 @@
 # requires-python = ">=3.10"
 # dependencies = ["typst>=0.12", "pillow>=10.1"]
 # ///
-"""Build one annotated evidence image for a PR and publish it.
+"""Build evidence for a PR (annotated image, GIF) and publish it.
 
 Commands:
   evidence compose SPEC.json -o OUT.png   build SPEC.typ from the spec, then render it
   evidence render PAGE.typ -o OUT.png     render a hand-written Typst page
-  evidence push OUT.png --branch evidence/<id> [--path NAME.png]
+  evidence gif VIDEO -o OUT.gif [--start S] [--end S] [--width PX] [--fps N]
+  evidence push FILE --branch evidence/<id> [--path NAME]
 
 compose: SPEC.json describes the sheet. Image paths are relative to the spec.
 Annotation coordinates are pixels in the source PNG, before crop.
@@ -46,7 +47,10 @@ Annotation coordinates are pixels in the source PNG, before crop.
 
 render: PAGE.typ is compiled to a single PNG at 288 ppi.
 
-push: commits OUT.png to the branch on origin without touching the working
+gif: converts a recording (webm, mp4, mov) to a looping GIF with ffmpeg.
+Defaults: --width 960, --fps 12. Prints the GIF path and size; warns above 10 MB.
+
+push: commits FILE (PNG or GIF) to the branch on origin without touching the working
 tree, then prints the Markdown image line for the PR body or comment.
 """
 
@@ -222,6 +226,25 @@ def compose(spec_path, out):
     render(page, out)
 
 
+def gif(video, out, start, end, width, fps):
+    trim = (["-ss", str(start)] if start is not None else []) + (["-to", str(end)] if end is not None else [])
+    graph = (
+        f"fps={fps},scale={width}:-1:flags=lanczos,split[a][b];"
+        "[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle"
+    )
+    try:
+        subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-y", *trim, "-i", str(video), "-vf", graph, "-loop", "0", str(out)],
+            check=True,
+        )
+    except FileNotFoundError:
+        sys.exit("ffmpeg not found: brew install ffmpeg")
+    mb = Path(out).stat().st_size / 1e6
+    print(f"{out} {mb:.1f} MB")
+    if mb > 10:
+        print("warning: over 10 MB; lower --width or --fps, or trim with --start/--end", file=sys.stderr)
+
+
 def git(*args, env=None, input=None):
     return subprocess.run(
         ["git", *args], check=True, capture_output=True, text=True, env=env, input=input
@@ -259,6 +282,13 @@ def main():
         c = sub.add_parser(name)
         c.add_argument("source")
         c.add_argument("-o", "--out", default="evidence.png")
+    g = sub.add_parser("gif")
+    g.add_argument("video")
+    g.add_argument("-o", "--out", default="evidence.gif")
+    g.add_argument("--start", type=float)
+    g.add_argument("--end", type=float)
+    g.add_argument("--width", type=int, default=960)
+    g.add_argument("--fps", type=int, default=12)
     p = sub.add_parser("push")
     p.add_argument("image")
     p.add_argument("--branch", required=True)
@@ -268,6 +298,8 @@ def main():
         compose(args.source, args.out)
     elif args.cmd == "render":
         render(args.source, args.out)
+    elif args.cmd == "gif":
+        gif(args.video, args.out, args.start, args.end, args.width, args.fps)
     else:
         push(args.image, args.branch, args.path)
 
