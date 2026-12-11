@@ -30,7 +30,6 @@ record, or workflow status. Use existing plans and designs as context.
 
 - FAIL → fix, then verify again with a new brief on the new head.
 - Blocked needs → ask the user for them. Never skip verification.
-- Project skill named → deliver it in its own PR.
 
 ## Deliver
 

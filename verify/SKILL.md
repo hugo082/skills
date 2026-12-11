@@ -1,6 +1,6 @@
 ---
 name: verify
-description: "Verify that a code change actually does what it's supposed to by exercising it end-to-end and observing behavior — drive the affected flow, not just tests or typecheck. Run before committing nontrivial changes; bootstraps this repo's project verify skill if none exists yet. Don't invoke it on a diff that only touches tests, docs, or other code with no runtime surface to drive (a change to product source always has one) — there's nothing to observe. Also run with a brief by the `work` skill."
+description: "Verify that a code change actually does what it's supposed to by exercising it end-to-end and observing behavior — drive the affected flow, not just tests or typecheck. Run before committing nontrivial changes. Don't invoke it on a diff that only touches tests, docs, or other code with no runtime surface to drive (a change to product source always has one) — there's nothing to observe. Also run with a brief by the `work` skill."
 argument-hint: the brief
 context: fork
 model: sonnet
@@ -89,43 +89,27 @@ the app. Checking that assertions match source is code review.
 
 ## Get a handle
 
-**Check `.claude/skills/` first — even if you already know how to
-build and run.** A matching `verifier-*` skill is the repo's
-evidence-capture protocol: it wraps the session so a reviewer can
-replay what you saw (recording, screenshots). Drive the surface
-without it and you get a verdict with no replay.
+**Look for a `verifier` skill first — even if you already know how
+to build and run.** It is the repo's evidence-capture protocol: it
+wraps the session so a reviewer can replay what you saw (recording,
+screenshots). Drive the surface without it and you get a verdict with
+no replay.
 
-Skills live at the repo root **and** in the package/app dirs the
-diff touches — in a monorepo the unlock for `apps/desktop/` is
-usually `apps/desktop/.claude/skills/`, not the root. Probe both:
+Each package or app keeps its own at `<dir>/.claude/skills/verifier/`,
+next to the code it verifies. For each directory the diff touches, use
+the one in the nearest directory at or above it, up to the repo root:
 
 ```bash
-ls .claude/skills/                    # repo root
-ls <touched-dir>/.claude/skills/      # each dir level the diff names
+ls -d <touched-dir>/.claude/skills/verifier   # then each parent up to the root
 ```
 
-- **`verifier-*` matching your surface** (CLI verifier for a CLI
-  change, etc.) → invoke it with the Skill tool and follow its
-  setup. Mismatched surface → skip that one, try the next. Stale
-  verifier (fails on mechanics unrelated to the change) → ask the
-  user whether to patch it; don't FAIL the change for verifier rot.
-- **`run-*` but no matching verifier** → use its build/launch
-  primitives as your handle.
+- **`verifier`** → follow its SKILL.md. Stale verifier (fails on
+  mechanics unrelated to the change) → ask the user whether to patch
+  it; don't FAIL the change for verifier rot.
+- **No `verifier`, but a `run` skill at those levels** → use its
+  build/launch primitives as your handle.
 - **Neither** → cold start from README/package.json/Makefile. Timebox
-  ~15min. Stuck → BLOCKED with exactly where, plus a filled-in
-  `/run-skill-generator` prompt. Got through → **persist what you
-  learned**: create `.claude/skills/verify/SKILL.md` at the level you
-  probed above — repo root for a single-package repo; the touched
-  package/app dir (`apps/desktop/.claude/skills/verify/SKILL.md`) in
-  a monorepo where verification is per-package — capturing the
-  build/launch/drive recipe that worked, so the next session skips
-  this cold start. Keep it short: the commands that worked, the
-  flows worth driving, any gotchas. A project verify skill already
-  exists → edit it only when it steered you wrong: a documented
-  command failed or turned out wrong, or a needed step it doesn't
-  cover. Routine learnings don't warrant an edit, and never rewrite
-  or reorganize existing content for style. With a brief → leave it
-  uncommitted and name it under Project skill.
+  ~15min. Stuck → BLOCKED with exactly where it stopped.
 
 ## Drive it
 

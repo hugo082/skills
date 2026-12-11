@@ -30,7 +30,6 @@ Findings:
 - <finding>
 Evidence: <image URL> [<GIF URL>…] | none: <reason no person sees a different output>
 Blocked needs: <what is missing to reach the state> | none
-Project skill: <path of the project verify skill written or edited> | none
 ```
 
 - One line per criterion, same numbering as the input.
