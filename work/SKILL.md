@@ -34,8 +34,8 @@ record, or workflow status. Use existing plans and designs as context.
 ## Deliver
 
 - Rebase on the latest `origin/main`, push, and open a PR.
-- PR already merged → never push to its branch. Branch from `main` and
-  open a new PR.
+- PR already merged → never push to its branch. Branch from the PR's
+  base and open a new PR.
 - Put the verifier's evidence lines in the PR body.
 
 ## Finish
@@ -54,8 +54,8 @@ record, or workflow status. Use existing plans and designs as context.
 - **History** — after the last change, a `sonnet` sub-agent rewrites
   the branch into atomic commits, never the main session. Rewrite only
   the commits after the head of the previous rewrite; with no previous
-  rewrite, start from the merge base. One logical change per commit,
-  with a message that names it. No fixup, WIP, or review-round commits.
+  rewrite, start from the merge base with the PR's base branch. One
+  logical change per commit, with a message that names it. No fixup, WIP, or review-round commits.
   Push with `--force-with-lease`; the CI check above applies to the
   rewritten head.
 

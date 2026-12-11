@@ -219,7 +219,13 @@ Write these into the spec as values, addressed to the worker:
   `houston task edit` or `houston task cancel` only when a new result
   requires it, and log why. Run `v-slices` without a confirmation
   round; its roadmap and slices go to the Mission as tasks, with
-  `houston task plan`, and nowhere else. A `Specify #<task id>` task →
+  `houston task plan`, and nowhere else. Each slice becomes one change
+  task: its `slice.md` brief is the text, its verification targets the
+  done signal, its acceptance criterion IDs the Covers. A slice that
+  needs more than one PR → split it at a behavioural boundary into
+  slices that each verify end to end. A blocked slice → a research task
+  for the missing evidence and a `Specify #<task id>` task for the
+  slice. A `Specify #<task id>` task →
   write the done signal into that task's text. A failed task → edit or
   cancel it. Leave no dead end.
 
