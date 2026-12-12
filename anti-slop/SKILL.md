@@ -8,7 +8,7 @@ description: Install or update anti-slop in a repository, the dmmulroy/anti-slop
 Two layers, side by side in the repository:
 
 - **Upstream**: [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop).
-- **Overlay**: `assets/` of this skill, a separate Oxlint plugin `anti-slop-overlay` that imports only `@oxlint/plugins`. It was tested with upstream `13909c9e` and oxlint 1.85.0.
+- **Overlay**: `assets/` of this skill, a separate Oxlint plugin `anti-slop-overlay` that imports only `vite-plus/lint/plugins`. It was tested with upstream `13909c9e` and oxlint 1.97.0 (vite-plus 1.10.0).
 
 Neither skill is added to the repository.
 

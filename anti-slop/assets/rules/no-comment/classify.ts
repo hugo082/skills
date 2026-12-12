@@ -1,4 +1,4 @@
-import type { Comment, ESTree, SourceCode } from "@oxlint/plugins";
+import type { Comment, ESTree, SourceCode } from "vite-plus/lint/plugins";
 
 export type CommentKind =
   | "banner"

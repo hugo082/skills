@@ -1,8 +1,6 @@
 import { resolve } from "node:path";
 
-import { defineRule } from "@oxlint/plugins";
-
-import type { Fixer, SourceCode } from "@oxlint/plugins";
+import { defineRule, type Fixer, type SourceCode } from "vite-plus/lint/plugins";
 
 import { classifyComments, parseOptions } from "./classify.ts";
 import type { CommentGroup, CommentKind } from "./classify.ts";
