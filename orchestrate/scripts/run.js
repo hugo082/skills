@@ -38,7 +38,7 @@ var schema11 = {
     "The coordinator's published state of one Run, piped into run.js state publish. It publishes a status and a Markdown summary to the Run's Houston Mission; the Stop hook checks it each turn. What waits for the user is the Mission's open Requests, not this state.",
   type: "object",
   additionalProperties: false,
-  required: ["title", "outcome", "state", "roadmap", "run", "workers", "scheduled"],
+  required: ["title", "outcome", "state", "trackingEntityUrl", "run", "workers", "scheduled"],
   properties: {
     title: {
       type: "string",
@@ -55,7 +55,11 @@ var schema11 = {
       enum: ["running", "scheduled", "waiting on user", "blocked", "complete"],
       description: "The Run's state, per the skill's States.",
     },
-    roadmap: { type: "string", minLength: 1, description: "Link to the tracking entity." },
+    trackingEntityUrl: {
+      type: "string",
+      minLength: 1,
+      description: "Link to the tracking entity.",
+    },
     run: {
       type: "object",
       additionalProperties: false,
@@ -353,13 +357,13 @@ function validate10(
       }
       errors++;
     }
-    if (data.roadmap === undefined) {
+    if (data.trackingEntityUrl === undefined) {
       const err11 = {
         instancePath,
         schemaPath: "#/required",
         keyword: "required",
-        params: { missingProperty: "roadmap" },
-        message: "must have required property '" + "roadmap" + "'",
+        params: { missingProperty: "trackingEntityUrl" },
+        message: "must have required property '" + "trackingEntityUrl" + "'",
       };
       if (vErrors === null) {
         vErrors = [err11];
@@ -515,15 +519,13 @@ function validate10(
     }
     if (data.state !== undefined) {
       let data6 = data.state;
-      if (
-        !(
-          data6 === "running" ||
-          data6 === "scheduled" ||
-          data6 === "waiting on user" ||
-          data6 === "blocked" ||
-          data6 === "complete"
-        )
-      ) {
+      if (!(
+        data6 === "running" ||
+        data6 === "scheduled" ||
+        data6 === "waiting on user" ||
+        data6 === "blocked" ||
+        data6 === "complete"
+      )) {
         const err21 = {
           instancePath: instancePath + "/state",
           schemaPath: "#/properties/state/enum",
@@ -539,13 +541,13 @@ function validate10(
         errors++;
       }
     }
-    if (data.roadmap !== undefined) {
-      let data7 = data.roadmap;
+    if (data.trackingEntityUrl !== undefined) {
+      let data7 = data.trackingEntityUrl;
       if (typeof data7 === "string") {
         if (func3(data7) < 1) {
           const err22 = {
-            instancePath: instancePath + "/roadmap",
-            schemaPath: "#/properties/roadmap/minLength",
+            instancePath: instancePath + "/trackingEntityUrl",
+            schemaPath: "#/properties/trackingEntityUrl/minLength",
             keyword: "minLength",
             params: { limit: 1 },
             message: "must NOT have fewer than 1 characters",
@@ -559,8 +561,8 @@ function validate10(
         }
       } else {
         const err23 = {
-          instancePath: instancePath + "/roadmap",
-          schemaPath: "#/properties/roadmap/type",
+          instancePath: instancePath + "/trackingEntityUrl",
+          schemaPath: "#/properties/trackingEntityUrl/type",
           keyword: "type",
           params: { type: "string" },
           message: "must be string",
@@ -637,15 +639,13 @@ function validate10(
           errors++;
         }
         for (const key1 in data8) {
-          if (
-            !(
-              key1 === "trackingEntity" ||
-              key1 === "planningWorktree" ||
-              key1 === "runLog" ||
-              key1 === "documentDestination" ||
-              key1 === "mergePolicy"
-            )
-          ) {
+          if (!(
+            key1 === "trackingEntity" ||
+            key1 === "planningWorktree" ||
+            key1 === "runLog" ||
+            key1 === "documentDestination" ||
+            key1 === "mergePolicy"
+          )) {
             const err28 = {
               instancePath: instancePath + "/run",
               schemaPath: "#/properties/run/additionalProperties",
@@ -1360,7 +1360,7 @@ var STATUS = {
   complete: "complete",
 };
 function summary(s) {
-  const parts = [`**${s.state}** \xB7 [tracking entity](${s.roadmap})`, s.outcome];
+  const parts = [`**${s.state}** \xB7 [tracking entity](${s.trackingEntityUrl})`, s.outcome];
   if (s.workers.length)
     parts.push(
       `**Workers**

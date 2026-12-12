@@ -15,7 +15,7 @@ type RunState = {
   title: string;
   outcome: string;
   state: "running" | "scheduled" | "waiting on user" | "blocked" | "complete";
-  roadmap: string;
+  trackingEntityUrl: string;
   run: {
     trackingEntity: string;
     planningWorktree: string;
@@ -89,7 +89,7 @@ const STATUS: Record<RunState["state"], string> = {
 };
 
 function summary(s: RunState): string {
-  const parts = [`**${s.state}** · [tracking entity](${s.roadmap})`, s.outcome];
+  const parts = [`**${s.state}** · [tracking entity](${s.trackingEntityUrl})`, s.outcome];
   if (s.workers.length)
     parts.push(
       "**Workers**\n\n" +

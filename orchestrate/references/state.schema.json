@@ -4,7 +4,7 @@
   "description": "The coordinator's published state of one Run, piped into run.js state publish. It publishes a status and a Markdown summary to the Run's Houston Mission; the Stop hook checks it each turn. What waits for the user is the Mission's open Requests, not this state.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["title", "outcome", "state", "roadmap", "run", "workers", "scheduled"],
+  "required": ["title", "outcome", "state", "trackingEntityUrl", "run", "workers", "scheduled"],
   "properties": {
     "title": {
       "type": "string",
@@ -21,7 +21,7 @@
       "enum": ["running", "scheduled", "waiting on user", "blocked", "complete"],
       "description": "The Run's state, per the skill's States."
     },
-    "roadmap": {
+    "trackingEntityUrl": {
       "type": "string",
       "minLength": 1,
       "description": "Link to the tracking entity."

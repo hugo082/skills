@@ -36,7 +36,8 @@ record, or workflow status. Use existing plans and designs as context.
 
 ## Deliver
 
-- Rebase on the latest `origin/main`, push, and open a PR.
+- Rebase on the latest PR base branch: the repo's default branch unless
+  the request names another. Push and open a PR.
 - PR already merged → never push to its branch. Branch from the PR's
   base and open a new PR.
 - Put the verifier's evidence lines in the PR body.
@@ -44,7 +45,7 @@ record, or workflow status. Use existing plans and designs as context.
 ## Finish
 
 - **CI** — every check on the PR's head commit is green, or each failing
-  check is shown with log evidence to fail on `main` too. Not: checks
+  check is shown with log evidence to fail on the base branch too. Not: checks
   pass locally.
 - **Verification** — the verifier's verdict on the final code is PASS
   or SKIP.
@@ -70,7 +71,7 @@ Final message:
 ## <one-line what changed>
 
 **PR:** <link>
-**CI:** green | <each failing check + log evidence it fails on main>
+**CI:** green | <each failing check + log evidence it fails on the base branch>
 **Evidence:** <image URL> | none: <reason no person sees a different output>
 
 ### Changes

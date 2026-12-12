@@ -97,6 +97,7 @@ its number. Its text is GitHub-flavored Markdown:
   - `**Kind:** <kind> · **Covers:** <covers>`, with
     ` · **Measure at:** <times>` for a monitor.
   - `**Done signal:** <done signal>`.
+  - Change, once its design is approved: `**Design:** <design link> · approved`.
   - The rest of its brief, under `###` headings, as lists.
 
 Where:
@@ -205,7 +206,7 @@ Write these into the spec as values, addressed to the worker:
 - **Destination** — the exact path, or item for the output.
   Writing it there is an allowed repository change.
 - **Decisions** — take every decision yourself and log each with
-  `<absolute path of scripts/log-decision.sh> <absolute path of your context's decision log>`; appending to it is an allowed change outside your
+  `<absolute path of scripts/log-decision.sh> <absolute path of your context's decision log> <task> <decision> <why> <evidence>`; appending to it is an allowed change outside your
   worktree. Answers to your `needs-input` are already logged. Ask
   only for an **input decision**: one that changes the input's
   outcome, acceptance criteria, exclusions, or constraints,
@@ -246,9 +247,11 @@ Write these into the spec as values, addressed to the worker:
   confirmation round; the architecture is explicitly waived. Obsolete
   against the task's base or over the size rule → settle failed
   naming what changed or the split.
-- **Work** — rebase on the task's base, not the default branch, and
+- **Work** — implement the design its task's Design block links;
+  rebase on the task's base, not the default branch, and
   target the PR at it; link the PR to the tracking entity. The
-  tracking entity is not your work item: leave its status. Merge only
+  tracking entity is not your work item: leave its status. Your work
+  item is the task; the coordinator sets its state. Merge only
   when the merge policy says so and the base is the default branch.
 - **Monitor** — measure the signal once and append the observation to
   the task's text with `houston task edit <task id> --body`.
@@ -284,8 +287,8 @@ Write these into the spec as values, addressed to the worker:
 
 Then take work, and end the turn per End of turn.
 
-**Answer a `needs-input`.** Log the answer in the asking worker's task
-log, then reply with `SendMessage` to that worker.
+**Answer a `needs-input`.** Log the answer in the asking worker's
+decision log, then reply with `SendMessage` to that worker.
 
 - **Approval request** → check it against the input's acceptance
   criteria, exclusions, and constraints, and the Run log. Required
@@ -301,6 +304,8 @@ log, then reply with `SendMessage` to that worker.
 - Output missing at its destination → start a fresh worker once
   with the same inputs; missing again → failed.
 - Done → complete the task per Done.
+- A Design worker settles done → add its task's Design block with
+  `houston task edit <task id> --body`, then start its Work worker.
 - A worker settles failed → keep its task held until the Roadmap
   worker that handles the failure settles, then
   `houston task release <task id>` unless that worker canceled it.
@@ -369,7 +374,7 @@ Before ending a turn in a Run:
   canceled, or done with its PR merged or closed; a canceled task's PR
   is closed.
 - Every acceptance criterion covered by a change task.
-- The Run log published at the destination with every row.
+- The Run log published at the destination, up to its last row.
 - The Run state published.
 - The tracking entity's status matches the state.
 
