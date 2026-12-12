@@ -267,10 +267,7 @@ Write these into the spec as values, addressed to the worker:
   → a message in the thread of an open Request answers that Request;
   any other message is a user message. Handle each, ack it with
   `houston inbox ack <id>...`, then start the answer wait again.
-  Before handling a message, react to it with
-  `houston thread react <message id> <emoji>`: 👍 you will do what it
-  asks, ❌ you will not, 👀 you need to look before deciding; ✅ once
-  it is done.
+  React to each message to show your intent before handling it.
 - The answer wait completes with
   `event <seq> · task.updated · task #<n> · Owner: <task>`:
   - task canceled or deferred → stop its live workers;
