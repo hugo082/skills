@@ -16,6 +16,9 @@ record, or workflow status. Use existing plans and designs as context.
 - Design term with more than one reading → state the reading you build
   in your first reply.
 - Missing information blocks progress → ask. Do not invent it.
+- Work item with a status in its tracker → keep the status in sync
+  with the work: started when you start, in review when its PR is
+  ready for review, done when it merges.
 
 **Scope is the request.** Do not expand it to unrelated work.
 

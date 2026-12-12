@@ -89,17 +89,28 @@ next measurement of every deferred monitor task. Take work.
 ## Roadmap
 
 A **task** is one Houston task of the Run's Mission; its **task id** is
-its number. Its text states:
+its number. Its text is GitHub-flavored Markdown:
+
+- **First line** — the task's title: its goal in one plain-text
+  sentence, with no prefix, label, or Markdown.
+- Then, each block separated by a blank line:
+  - `**Kind:** <kind> · **Covers:** <covers>`, with
+    ` · **Measure at:** <times>` for a monitor.
+  - `**Done signal:** <done signal>`.
+  - The rest of its brief, under `###` headings, as lists.
+
+Where:
 
 - **Kind** — change, research, monitor, operation, or roadmap.
-- **Goal** and **done signal** — the observable result that settles
-  it.
+- **Done signal** — the observable result that settles it.
 - **Covers** — change: the acceptance criteria it covers. Research,
   monitor, operation: the question, signal, or action. Roadmap: the
   input, or the task it specifies.
 - **Measure at** — monitor only: the time of each measurement.
 
-A dependency of B on A is a need of B on A, and nothing else.
+No block repeats the title or the task's state. A dependency of B on A
+is a need of B on A, and nothing else: the text names only
+prerequisites outside the Mission.
 
 **Not specified.** A task with a goal but no done signal yet. It needs
 a roadmap task `Specify #<task id>`, which needs the tasks whose
@@ -220,8 +231,10 @@ Write these into the spec as values, addressed to the worker:
   requires it, and log why. Run `v-slices` without a confirmation
   round; its roadmap and slices go to the Mission as tasks, with
   `houston task plan`, and nowhere else. Each slice becomes one change
-  task: its `slice.md` brief is the text, its verification targets the
-  done signal, its acceptance criterion IDs the Covers. A slice that
+  task: its outcome the title, its verification targets the done
+  signal, its acceptance criterion IDs the Covers, the rest of its
+  `slice.md` brief the other blocks, without Next action; the slices
+  it depends on are needs. A slice that
   needs more than one PR → split it at a behavioural boundary into
   slices that each verify end to end. A blocked slice → a research task
   for the missing evidence and a `Specify #<task id>` task for the
@@ -234,7 +247,8 @@ Write these into the spec as values, addressed to the worker:
   against the task's base or over the size rule → settle failed
   naming what changed or the split.
 - **Work** — rebase on the task's base, not the default branch, and
-  target the PR at it; link the PR to the tracking entity. Merge only
+  target the PR at it; link the PR to the tracking entity. The
+  tracking entity is not your work item: leave its status. Merge only
   when the merge policy says so and the base is the default branch.
 - **Monitor** — measure the signal once and append the observation to
   the task's text with `houston task edit <task id> --body`.
@@ -253,6 +267,10 @@ Write these into the spec as values, addressed to the worker:
   → a message in the thread of an open Request answers that Request;
   any other message is a user message. Handle each, ack it with
   `houston inbox ack <id>...`, then start the answer wait again.
+  Before handling a message, react to it with
+  `houston thread react <message id> <emoji>`: 👍 you will do what it
+  asks, ❌ you will not, 👀 you need to look before deciding; ✅ once
+  it is done.
 - The answer wait completes with
   `event <seq> · task.updated · task #<n> · Owner: <task>`:
   - task canceled or deferred → stop its live workers;
@@ -356,6 +374,7 @@ Before ending a turn in a Run:
 - Every acceptance criterion covered by a change task.
 - The Run log published at the destination with every row.
 - The Run state published.
+- The tracking entity's status matches the state.
 
 End every turn with the line
 `**State:** <state> · [<tracking entity>](<Mission link>)`, as `state
