@@ -97,7 +97,6 @@ its number. Its text is GitHub-flavored Markdown:
   - `**Kind:** <kind> · **Covers:** <covers>`, with
     ` · **Measure at:** <times>` for a monitor.
   - `**Done signal:** <done signal>`.
-  - Change, once its design is approved: `**Design:** <design link> · approved`.
   - The rest of its brief, under `###` headings, as lists.
 
 Where:
@@ -128,7 +127,7 @@ that depends on a document needs the operation task that merges the
 planning PR holding it.
 
 **Size rule.** A change task is one PR from one worktree, implemented
-in one `work` session, with one design approval. Its real-app
+in one `work` session. Its real-app
 verification and evidence belong to that PR, never to another task.
 
 **Done.** `houston task complete <task id> --result` with the output
@@ -160,8 +159,7 @@ Default skill and model per need; use another when the task needs it:
 | Research questions | `research-questions` | `opus`             |
 | Research           | `research`           | `sonnet`           |
 | Roadmap            | `v-slices`           | `opus`             |
-| Design             | `program-design`     | `opus`             |
-| Work               | `work`               | `sonnet`           |
+| Work               | `work`               | `opus`             |
 | Monitor, operation | none                 | `opus` or `sonnet` |
 
 Workers per task kind:
@@ -169,7 +167,7 @@ Workers per task kind:
 - **Research** — Research questions, then Research. A Research spec
   names only the research questions path, nothing about the change.
 - **Roadmap** — Roadmap.
-- **Change** — Design, then Work.
+- **Change** — Work.
 - **Monitor** — one Monitor worker per measurement.
 - **Operation** — run the action.
 
@@ -243,16 +241,15 @@ Write these into the spec as values, addressed to the worker:
   write the done signal into that task's text. A failed task → edit or
   cancel it. Leave no dead end.
 
-- **Design** — the input is the confirmed requirements, with no
-  confirmation round; the architecture is explicitly waived. Obsolete
-  against the task's base or over the size rule → settle failed
-  naming what changed or the split.
-- **Work** — implement the design its task's Design block links;
+- **Work** — implement the task;
   rebase on the task's base, not the default branch, and
   target the PR at it; link the PR to the tracking entity. The
   tracking entity is not your work item: leave its status. Your work
   item is the task; the coordinator sets its state. Merge only
   when the merge policy says so and the base is the default branch.
+  The PR description states the design choices the change makes and
+  the alternatives rejected. Task over the size rule or obsolete
+  against its base → settle failed naming the split or what changed.
 - **Monitor** — measure the signal once and append the observation to
   the task's text with `houston task edit <task id> --body`.
 - **Operation** — attach every script with `houston attachment add
@@ -304,8 +301,6 @@ decision log, then reply with `SendMessage` to that worker.
 - Output missing at its destination → start a fresh worker once
   with the same inputs; missing again → failed.
 - Done → complete the task per Done.
-- A Design worker settles done → add its task's Design block with
-  `houston task edit <task id> --body`, then start its Work worker.
 - A worker settles failed → keep its task held until the Roadmap
   worker that handles the failure settles, then
   `houston task release <task id>` unless that worker canceled it.

@@ -95,7 +95,7 @@ var schema11 = {
             type: "string",
             minLength: 1,
             description:
-              "The worker's role: Research questions, Research, Roadmap, Design, Work, Monitor, or Operation.",
+              "The worker's role: Research questions, Research, Roadmap, Work, Monitor, or Operation.",
           },
           worktree: {
             type: "string",
