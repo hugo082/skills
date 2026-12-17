@@ -176,8 +176,8 @@ would type wrong.
 ## Capture
 
 Stdout, response bodies, screenshots, pane dumps. Captured output is
-evidence; your memory isn't. Screenshots, GIFs and the composed
-evidence image → the `evidence` skill. Something unexpected? Don't route around
+evidence; your memory isn't. Load the `evidence` skill before taking
+screenshots or recording GIFs. Something unexpected? Don't route around
 it — capture, note, decide if it's the change or the environment.
 Unrelated breakage is a finding, not noise.
 

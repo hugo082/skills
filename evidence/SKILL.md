@@ -1,6 +1,6 @@
 ---
 name: evidence
-description: Capture, compose and publish the evidence of a change for a PR — before/after screenshots composed into one annotated image, GIF recordings of web and terminal flows. Use when a verification needs to show a reviewer what a change does.
+description: Capture, compose and publish evidence of a behaviour — annotated before/after screenshots, recordings of web and terminal flows, performance measurements. Use when you validate a behaviour, prove what a change does, or take screenshots for a PR.
 ---
 
 ## Pick the format
@@ -50,7 +50,7 @@ Keep each GIF under 10 MB and under 30 s: trim, lower `--width` or `--fps`.
 
 ## Publish
 
-Push every image and GIF of one change to the same branch:
+Push the composed images and GIFs of one change to the same branch, never the raw screenshots:
 
 ```bash
 scripts/evidence push FILE --branch evidence/<id>

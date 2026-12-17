@@ -13,7 +13,7 @@ Head: <SHA> — run: <command, URL or build>
 Environment: <account, test data, access>
 Forbidden: <writes, saves, sends and other actions not to take>
 States: <every state a person reaches the change in: hover, focus, empty, loading, error, each role or viewport>
-Output: screenshots in <dir>; evidence pushed to branch evidence/<id>
+Output: screenshots in <dir>; image or GIF made with the `evidence` skill, pushed to branch evidence/<id>
 ```
 
 Never put in the brief: the implementer's summary, its conclusions, or claims that something works.
