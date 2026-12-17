@@ -1,0 +1,36 @@
+<div class="row"><span class="pill info">Performance</span><span class="pill">#123</span><span class="pill pass">3 improved</span><span class="pill warn">1 regressed</span></div>
+<h1>The board paints 1.1 s sooner</h1>
+<p class="muted">Median of 10 cold loads per version, same machine, 4G throttling, 10 000 tasks.</p>
+
+<div class="cards">
+  <div class="card">Largest paint (LCP)<div class="value">1.8 s</div><span class="pill pass">▼ 38%</span> <span class="muted">from 2.9 s · budget 2.5 s</span></div>
+  <div class="card">Interaction (INP)<div class="value">140 ms</div><span class="pill pass">▼ 33%</span> <span class="muted">from 210 ms · budget 200 ms</span></div>
+  <div class="card">Queries per load<div class="value">3</div><span class="pill pass">▼ 93%</span> <span class="muted">from 41 · no budget</span></div>
+  <div class="card">JavaScript<div class="value">438 kB</div><span class="pill warn">▲ 6%</span> <span class="muted">from 412 kB · budget 450 kB</span></div>
+</div>
+
+<h2>LCP of every run</h2>
+<div class="legend"><span><i class="before"></i>main</span><span><i class="after"></i>a1b2c3d</span></div>
+<svg viewBox="0 0 860 170" role="img" aria-label="LCP of 10 runs per version: main 2.7 to 3.4 s, a1b2c3d 1.6 to 2.2 s">
+  <line x1="120" x2="120" y1="20" y2="140"></line><text x="120" y="160" text-anchor="middle">1.0 s</text>
+  <line x1="260" x2="260" y1="20" y2="140"></line><text x="260" y="160" text-anchor="middle">1.5 s</text>
+  <line x1="400" x2="400" y1="20" y2="140"></line><text x="400" y="160" text-anchor="middle">2.0 s</text>
+  <line x1="540" x2="540" y1="20" y2="140" class="limit"></line><text x="540" y="160" text-anchor="middle">2.5 s</text>
+  <line x1="680" x2="680" y1="20" y2="140"></line><text x="680" y="160" text-anchor="middle">3.0 s</text>
+  <line x1="820" x2="820" y1="20" y2="140"></line><text x="820" y="160" text-anchor="middle">3.5 s</text>
+  <text x="540" y="12" text-anchor="middle">budget</text>
+  <text x="0" y="64">main</text><circle class="before" cx="596" cy="60" r="5"><title>main: 2.7 s</title></circle><circle class="before" cx="624" cy="60" r="5"><title>main: 2.8 s</title></circle><circle class="before" cx="624" cy="49" r="5"><title>main: 2.8 s</title></circle><circle class="before" cx="652" cy="60" r="5"><title>main: 2.9 s</title></circle><circle class="before" cx="652" cy="49" r="5"><title>main: 2.9 s</title></circle><circle class="before" cx="652" cy="38" r="5"><title>main: 2.9 s</title></circle><circle class="before" cx="680" cy="60" r="5"><title>main: 3.0 s</title></circle><circle class="before" cx="708" cy="60" r="5"><title>main: 3.1 s</title></circle><circle class="before" cx="736" cy="60" r="5"><title>main: 3.2 s</title></circle><circle class="before" cx="792" cy="60" r="5"><title>main: 3.4 s</title></circle>
+  <text x="0" y="124">a1b2c3d</text><circle class="after" cx="288" cy="120" r="5"><title>a1b2c3d: 1.6 s</title></circle><circle class="after" cx="316" cy="120" r="5"><title>a1b2c3d: 1.7 s</title></circle><circle class="after" cx="316" cy="109" r="5"><title>a1b2c3d: 1.7 s</title></circle><circle class="after" cx="344" cy="120" r="5"><title>a1b2c3d: 1.8 s</title></circle><circle class="after" cx="344" cy="109" r="5"><title>a1b2c3d: 1.8 s</title></circle><circle class="after" cx="344" cy="98" r="5"><title>a1b2c3d: 1.8 s</title></circle><circle class="after" cx="372" cy="120" r="5"><title>a1b2c3d: 1.9 s</title></circle><circle class="after" cx="372" cy="109" r="5"><title>a1b2c3d: 1.9 s</title></circle><circle class="after" cx="400" cy="120" r="5"><title>a1b2c3d: 2.0 s</title></circle><circle class="after" cx="456" cy="120" r="5"><title>a1b2c3d: 2.2 s</title></circle>
+</svg>
+
+<h2>Where the time goes</h2>
+<table>
+  <tr><th>Phase</th><th>main</th><th>a1b2c3d</th><th style="width: 50%"></th></tr>
+  <tr><td>Server response</td><td>1400 ms</td><td>350 ms</td><td><span class="bar before" title="main: 1400 ms" style="--value: 100"></span><span class="bar after" title="a1b2c3d: 350 ms" style="--value: 25"></span></td></tr>
+  <tr><td>Download</td><td>500 ms</td><td>530 ms</td><td><span class="bar before" title="main: 500 ms" style="--value: 36"></span><span class="bar after" title="a1b2c3d: 530 ms" style="--value: 38"></span></td></tr>
+  <tr><td>Render</td><td>1000 ms</td><td>920 ms</td><td><span class="bar before" title="main: 1000 ms" style="--value: 71"></span><span class="bar after" title="a1b2c3d: 920 ms" style="--value: 66"></span></td></tr>
+</table>
+
+<h2>Regressions</h2>
+<p class="note">JavaScript grows by 26 kB: the query cache. It stays 12 kB under the budget.</p>
+<details><summary>How to measure again</summary><pre>npm run bench -- board --runs 10 --throttle 4g</pre></details>

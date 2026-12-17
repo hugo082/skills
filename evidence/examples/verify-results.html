@@ -1,0 +1,22 @@
+<div class="row"><span class="pill pass">PASS</span><span class="pill">#123</span><span class="pill info">main ← a1b2c3d</span></div>
+<h1>Release board gets search and readiness</h1>
+<p class="muted">Local server, made-up data.</p>
+<div class="row"><span class="pill pass">2/2 criteria</span><span class="pill pass">0 console errors</span><span class="pill warn">1 finding</span></div>
+
+<visual-diff before-label="main" after-label="a1b2c3d">
+  <view name="Desktop · 1280×800" before="before.png" after="after.png"></view>
+  <view name="Mobile · 390×844" before="before-mobile.png" after="after-mobile.png"></view>
+</visual-diff>
+
+<h2>Walkthrough</h2>
+<video src="flow.webm">
+  <step at="0">Open the board</step>
+  <step at="1.5">Search <code>LA-104</code> → one task</step>
+</video>
+
+<h2>Criteria</h2>
+<details open><summary>1. Search finds a task by title or ID <span class="pill pass">PASS</span></summary><p><code>la-104</code> → "Review staging access" only.</p></details>
+<details><summary>2. Readiness ignores filters <span class="pill pass">PASS</span></summary><p>33% before and after filtering.</p></details>
+
+<h2>Findings</h2>
+<p class="note">Search keeps its text after a reload.</p>

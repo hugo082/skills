@@ -40,7 +40,6 @@ record, or workflow status. Use existing plans and designs as context.
   the request names another. Push and open a PR.
 - PR already merged → never push to its branch. Branch from the PR's
   base and open a new PR.
-- Put the verifier's evidence lines in the PR body.
 
 ## Finish
 
@@ -49,8 +48,6 @@ record, or workflow status. Use existing plans and designs as context.
   pass locally.
 - **Verification** — the verifier's verdict on the final code is PASS
   or SKIP.
-- **Evidence** — the PR body shows the verifier's evidence, or the
-  verdict is SKIP with its reason.
 - **Reviews** — every review comment has a fix or a reply.
 - **Comments** — repo has a `comment-reviewer` agent → run it on the
   final diff; every `DELETE` and `MUST KILL` is fixed, every `UNSURE` is
@@ -62,6 +59,10 @@ record, or workflow status. Use existing plans and designs as context.
   logical change per commit, with a message that names it. No fixup, WIP, or review-round commits.
   Push with `--force-with-lease`; the CI check above applies to the
   rewritten head.
+- **Artifacts** — after the last push, the PR has artifacts made with the
+  `evidence` skill: the verify results with the visual proof of each
+  criterion, unless the verdict is SKIP, and any other that helps its
+  review, such as an assessment, a code tour or a performance analysis.
 
 ## Report
 
@@ -72,7 +73,7 @@ Final message:
 
 **PR:** <link>
 **CI:** green | <each failing check + log evidence it fails on the base branch>
-**Evidence:** <image URL> | none: <reason no person sees a different output>
+**Artifacts:** <URL of each artifact> | no verify results: <reason no person sees a different output>
 
 ### Changes
 <what changed>
