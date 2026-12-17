@@ -28,7 +28,7 @@ Probes:
 - 🔍 <what you did> → <what you saw>
 Findings:
 - <finding>
-Evidence: <path of each composed image, recording and visual diff> | none: <reason no person sees a different output>
+Evidence: <path of each file> | none: <reason no person sees a different output>
 Blocked needs: <what is missing to reach the state> | none
 ```
 

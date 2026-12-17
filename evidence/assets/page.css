@@ -1,0 +1,31 @@
+:root { color-scheme: light dark; --bg: light-dark(#fff, #0d1117); --panel: light-dark(#f6f8fa, #151b23); --line: light-dark(#d1d9e0, #3d444d); --text: light-dark(#1f2328, #f0f6fc); --muted: light-dark(#59636e, #9198a1); --blue: light-dark(#0969da, #4493f8); --green: light-dark(#1a7f37, #3fb950); --red: light-dark(#cf222e, #f85149); --amber: light-dark(#9a6700, #d29922) }
+* { box-sizing: border-box }
+body { margin: 0 auto; max-width: 1100px; padding: 20px; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif }
+h1 { font-size: 22px; margin: 8px 0 4px } h2 { font-size: 16px; margin: 24px 0 8px } p { margin: 6px 0 } a { color: var(--blue) } .muted { color: var(--muted) }
+code, pre { font: 12px/1.6 ui-monospace, Menlo, monospace } code { background: var(--panel); padding: 2px 5px; border-radius: 4px }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto } pre code { padding: 0 }
+pre ins, pre del { display: block; text-decoration: none } pre ins { color: var(--green) } pre del { color: var(--red) }
+img { max-width: 100%; border-radius: 6px }
+table { border-collapse: collapse; width: 100% } th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left } th { background: var(--panel) }
+.pill { display: inline-block; border: 1px solid currentColor; border-radius: 99px; padding: 1px 9px; font-size: 12px; font-weight: 600; color: var(--muted) }
+.pass { color: var(--green) } .fail { color: var(--red) } .warn { color: var(--amber) } .info { color: var(--blue) }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 }
+.card, details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 10px 0 }
+summary { cursor: pointer; font-weight: 600 } summary .pill { float: right }
+.note { border-left: 3px solid var(--amber); padding: 6px 12px; background: var(--panel) }
+.bar { display: block; height: 12px; min-width: 2px; width: calc(var(--value) * 1%); background: var(--blue); border-radius: 3px } .bar.before { background: var(--muted) } .bar.after { background: var(--green) }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 10px 0 }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; padding: 2px } .seg label { padding: 4px 12px; border-radius: 4px; font-weight: 600; color: var(--muted); cursor: pointer }
+.seg input { position: absolute; opacity: 0 } .seg label:has(:checked) { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--line) } .seg label:has(:focus-visible) { outline: 2px solid var(--blue) }
+.view, .player { --pos: 50; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); margin: 10px 0 }
+.caption { display: flex; justify-content: space-between; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--muted) } .caption .before { color: var(--blue) } .caption .after { color: var(--green) }
+.stage { display: grid; position: relative; border-block: 1px solid var(--line); background: #fff } .stage img { grid-area: 1 / 1; width: 100%; align-self: start; display: block; border-radius: 0 } .stage img[hidden] { display: none }
+.view .stage { max-width: var(--width); margin-inline: auto }
+.line { display: none; position: absolute; inset-block: 0; left: calc(var(--pos) * 1% - 1px); width: 3px; background: var(--blue) }
+.controls { display: flex; gap: 8px; align-items: center; padding: 8px 12px } .controls input { flex: 1; min-width: 0 } .controls output { min-width: 48px; text-align: right; color: var(--muted) }
+button { font: inherit; font-size: 12px; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer }
+.player ol { margin: 0; padding: 0 12px 10px 32px } .player li { margin: 4px 0 }
+.vd:has([value=curtain]:checked) .old { clip-path: inset(0 calc(100% - var(--pos) * 1%) 0 0); z-index: 1 } .vd:has([value=curtain]:checked) .line { display: block; z-index: 2 }
+.vd:has([value=onion]:checked) .new { opacity: calc(1 - var(--pos) / 100); z-index: 1 }
+.vd:has([value=split]:checked) .stage { grid-template-columns: 1fr 1fr; gap: 8px; max-width: calc(var(--width) * 2 + 8px) } .vd:has([value=split]:checked) .new { grid-area: 1 / 2 } .vd:has([value=split]:checked) .controls { display: none }
+.vd:has([value=v0]:checked) .view:not(.v0), .vd:has([value=v1]:checked) .view:not(.v1), .vd:has([value=v2]:checked) .view:not(.v2), .vd:has([value=v3]:checked) .view:not(.v3) { display: none }

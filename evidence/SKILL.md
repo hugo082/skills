@@ -6,52 +6,47 @@ description: Capture, compose and publish evidence of a behaviour — annotated 
 ## Pick the format
 
 - A difference between two states (layout, text, badge, message, output) → before and after screenshots.
-- Behaviour over time (transition, animation, drag, loading, multi-step flow, streaming terminal output) → a recording, plus screenshots of its end states.
+- Behaviour over time (transition, drag, loading, multi-step flow, streaming terminal output) → a recording.
+- Logic spread over several files → a code tour.
+- Speed, size or cost → before and after measurements.
+- Another form shows the change better → use it.
 
-## Screenshots
+## Capture
 
 - Take before and after with the same viewport, data, account and scroll position.
-- Compose them into one annotated image:
-
-```bash
-scripts/evidence --help                            # spec format
-scripts/evidence compose SPEC.json -o evidence.png
-```
-
-- Blur personal data and tokens with `blur` annotations.
-- Same page before and after → also build a visual diff from the same spec:
-
-```bash
-scripts/evidence visual-diff SPEC.json -o visual-diff.html
-```
-
-## Web recording
-
-Record the browser with Playwright's `recordVideo` context option; close the context to write the WebM.
-
-## Terminal GIF
-
-Write a [VHS](https://github.com/charmbracelet/vhs) tape and render it with `vhs flow.tape` (`brew install vhs` when missing):
+- Blur personal data and tokens.
+- Web recording: Playwright's `recordVideo` context option; close the context to write the WebM.
+- Terminal recording: a [VHS](https://github.com/charmbracelet/vhs) tape, rendered with `vhs flow.tape` (`brew install vhs` when missing):
 
 ```
-Output flow.gif
+Output flow.webm
 Set FontSize 16
 Set Width 1200
 Set Height 600
-Set Theme "Catppuccin Mocha"
 Type "tool status --json"
 Enter
 Sleep 2s
 ```
 
-## Limits
+## Compose
 
-Images and GIFs: 10 MB. Videos: 100 MB. Recordings: 30 s.
+Optional tools; `scripts/evidence --help` has the formats:
+
+```bash
+scripts/evidence page BODY.html -o OUT.html        # self-contained HTML page: visual diff, recording player, results
+scripts/evidence compose SPEC.json -o evidence.png # one annotated image
+```
+
+Example bodies for `page`, to adapt: [verify results](examples/verify-results.html), [code tour](examples/code-tour.html), [performance](examples/performance.html).
 
 ## Publish
 
-Publish as artifacts of the PR (`gh extension install github/gh-pr-artifact` when missing). Reference each composed image and recording in the Markdown by its local path, and attach it:
+On a GitHub PR, publish artifacts after the last push: each one belongs to the head commit (`gh extension install github/gh-pr-artifact` when missing).
 
 ```bash
-gh pr-artifact publish <PR> Evidence.md#Evidence 'visual-diff.html#Visual Diff' --attach evidence.png --attach flow.webm
+gh pr-artifact publish <PR> 'results.html#Verify results' 'tour.html#Code tour'
+gh pr-artifact publish <PR> 'notes.md#Assessment' --attach evidence.png --attach flow.webm
 ```
+
+- HTML: inline event handlers and `data:` images work; `<script>`, `<video>` and external files are blocked.
+- Markdown: reference attached files by their local path. Images up to 10 MB, videos up to 100 MB.

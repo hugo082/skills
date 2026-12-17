@@ -59,16 +59,10 @@ record, or workflow status. Use existing plans and designs as context.
   logical change per commit, with a message that names it. No fixup, WIP, or review-round commits.
   Push with `--force-with-lease`; the CI check above applies to the
   rewritten head.
-- **Artifacts** — after the last push, the PR has:
-  - `Evidence`: verdict and composed image or recording per acceptance
-    criterion; none when the verdict is SKIP.
-  - `Visual Diff`: the verifier's visual diff, when it made one.
-  - `Assessment`: what changed, and reviewer focus: each check with its
-    input and expected result.
-
-  ```bash
-  gh pr-artifact publish <PR> Evidence.md#Evidence Assessment.md#Assessment 'visual-diff.html#Visual Diff' --attach evidence.png
-  ```
+- **Artifacts** — after the last push, the PR has artifacts made with the
+  `evidence` skill: the verify results with the visual proof of each
+  criterion, unless the verdict is SKIP, and any other that helps its
+  review, such as an assessment, a code tour or a performance analysis.
 
 ## Report
 
@@ -79,7 +73,7 @@ Final message:
 
 **PR:** <link>
 **CI:** green | <each failing check + log evidence it fails on the base branch>
-**Artifacts:** <URL of each artifact> | no `Evidence`: <reason no person sees a different output>
+**Artifacts:** <URL of each artifact> | no verify results: <reason no person sees a different output>
 
 ### Changes
 <what changed>

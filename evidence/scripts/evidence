@@ -3,12 +3,12 @@
 # requires-python = ">=3.10"
 # dependencies = ["typst>=0.12", "pillow>=10.1"]
 # ///
-"""Build evidence for a PR: annotated image, interactive visual diff.
+"""Build evidence for a PR: annotated image, self-contained HTML page.
 
 Commands:
   evidence compose SPEC.json -o OUT.png   build SPEC.typ from the spec, then render it
   evidence render PAGE.typ -o OUT.png     render a hand-written Typst page
-  evidence visual-diff SPEC.json -o OUT.html   build an HTML page to compare before and after
+  evidence page BODY.html -o OUT.html     build one self-contained HTML page from an HTML body
 
 compose: SPEC.json describes the sheet. Image paths are relative to the spec.
 Annotation coordinates are pixels in the source PNG, before crop.
@@ -46,9 +46,15 @@ Annotation coordinates are pixels in the source PNG, before crop.
 
 render: PAGE.typ is compiled to a single PNG at 288 ppi.
 
-visual-diff: same SPEC.json as compose. Each BEFORE panel with an image is compared to the
-AFTER panel that follows it, with a curtain, split or onion-skin view. Uses title, subtitle,
-text, crop and blur; the other annotations are not drawn.
+page: BODY.html is free HTML, styled by assets/page.css. Paths are relative to BODY.html.
+  <img src="a.png" blur="x,y,w,h; …" crop="x,y,w,h">    embedded; blur and crop in source pixels
+  <visual-diff before-label="main" after-label="a1b2c3d">  curtain / split / onion-skin toolbar
+    <view name="Desktop · 1280×800" before="b.png" after="a.png"></view>   one or more; blur, crop
+  </visual-diff>
+  <video src="flow.webm" fps="5">                        becomes a frame player with a scrubber
+    <step at="1.5">Search by ID</step>                   optional, seconds; a button that seeks
+  </video>
+
 """
 
 import argparse
@@ -58,7 +64,10 @@ import io
 import json
 import math
 import re
+import subprocess
 import sys
+import tempfile
+from html.parser import HTMLParser
 from pathlib import Path
 
 RED = "#ff2d55"
@@ -223,72 +232,161 @@ def compose(spec_path, out):
     render(page, out)
 
 
-DIFF_PAGE = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>{title}</title><style>
-body {{ margin: 0; padding: 20px; background: #f3f4f8; color: #1b1f3b; font: 14px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif }}
-h1 {{ font-size: 22px; margin: 0 }} h2 {{ font-size: 16px; margin: 0 }} p {{ margin: 4px 0; color: #555 }}
-.modes {{ margin: 14px 0 }} .modes label {{ display: inline-block; padding: 4px 12px; border: 1px solid #c9ccd8; border-radius: 6px; background: #fff; cursor: pointer }}
-.mode {{ position: absolute; opacity: 0 }}
-#curtain:checked ~ .modes [for=curtain], #split:checked ~ .modes [for=split], #onion:checked ~ .modes [for=onion] {{ background: #2856d9; border-color: #2856d9; color: #fff }}
-.mode:focus-visible ~ .modes {{ outline: 2px solid #2856d9; outline-offset: 3px }}
-.pair {{ --pos: 50; background: #fff; border: 1px solid #e3e5ec; border-radius: 8px; padding: 14px; margin-bottom: 16px }}
-.tags {{ display: flex; justify-content: space-between; margin: 8px 0 }}
-.tag {{ color: #fff; font-size: 11px; font-weight: 700; border-radius: 3px; padding: 2px 6px }} .before {{ background: #d92d4a }} .after {{ background: #1f8a3b }}
-.stage {{ display: grid; position: relative; overflow: hidden; border: 1px solid #d7d9e0 }}
-.stage img {{ grid-area: 1 / 1; width: 100%; align-self: start; display: block }}
-.line {{ position: absolute; top: 0; bottom: 0; left: calc(var(--pos) * 1%); width: 2px; background: #ff2d55; display: none }}
-input[type=range] {{ width: 100%; margin: 10px 0 0 }}
-#curtain:checked ~ .pair .old {{ clip-path: inset(0 calc(100% - var(--pos) * 1%) 0 0); z-index: 1; background: #fff }}
-#curtain:checked ~ .pair .line {{ display: block; z-index: 2 }}
-#onion:checked ~ .pair .new {{ opacity: calc(1 - var(--pos) / 100) }}
-#split:checked ~ .pair .stage {{ grid-template-columns: 1fr 1fr; gap: 12px }} #split:checked ~ .pair .new {{ grid-area: 1 / 2 }} #split:checked ~ .pair input {{ display: none }}
-</style></head><body>
-<input class="mode" type="radio" name="mode" id="curtain" checked><input class="mode" type="radio" name="mode" id="split"><input class="mode" type="radio" name="mode" id="onion">
-<h1>{title}</h1><p>{subtitle}</p>
-<div class="modes"><label for="curtain">Curtain</label> <label for="split">Split</label> <label for="onion">Onion-skin</label></div>
-{pairs}
-</body></html>
-"""
-
-DIFF_PAIR = """<section class="pair"><h2>{title}</h2><p>{text}</p>
-<div class="tags"><span class="tag before">BEFORE</span><span class="tag after">AFTER</span></div>
-<div class="stage"><img class="new" alt="After: {title}" src="{after}"><img class="old" alt="Before: {title}" src="{before}"><div class="line"></div></div>
-<input type="range" min="0" max="100" value="50" aria-label="Before / after position" oninput="this.closest('.pair').style.setProperty('--pos', this.value)">
-</section>"""
-
-
-def data_uri(panel, base):
+def data_uri(im, quality):
     buf = io.BytesIO()
-    frame(panel, base)[0].save(buf, "JPEG", quality=88)
-    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    im.save(buf, "WEBP", quality=quality)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-def visual_diff(spec_path, out):
-    spec_path = Path(spec_path)
-    spec = json.loads(spec_path.read_text())
-    shots = [p for p in spec["panels"] if p.get("image")]
-    pairs = [
-        (b, a)
-        for b, a in zip(shots, shots[1:])
-        if b.get("state", "").upper() == "BEFORE" and a.get("state", "").upper() == "AFTER"
-    ]
-    if not pairs:
-        sys.exit("no BEFORE panel followed by an AFTER panel")
-    page = DIFF_PAGE.format(
-        title=html.escape(spec.get("title", "Visual Diff")),
-        subtitle=html.escape(spec.get("subtitle", "")),
-        pairs="\n".join(
-            DIFF_PAIR.format(
-                title=html.escape(a.get("title", "")),
-                text=html.escape(a.get("text", "")),
-                before=data_uri(b, spec_path.parent),
-                after=data_uri(a, spec_path.parent),
+def picture(base, src, attrs):
+    boxes = [[int(n) for n in b.split(",")] for b in (attrs.get("blur") or "").split(";") if b.strip()]
+    panel = {"image": src, "annotations": [{"type": "blur", "rect": b} for b in boxes]}
+    if attrs.get("crop"):
+        panel["crop"] = [int(n) for n in attrs["crop"].split(",")]
+    im = frame(panel, base)[0]
+    return data_uri(im, 88), im.width
+
+
+def visual_diff(index, attrs, views, base):
+    esc = html.escape
+    old, new = esc(attrs.get("before-label") or "Before"), esc(attrs.get("after-label") or "After")
+
+    def seg(kind, options):
+        return '<div class="seg">' + "".join(
+            f'<label><input type="radio" name="vd{index}-{kind}" value="{value}"{"" if i else " checked"}>{esc(text)}</label>'
+            for i, (value, text) in enumerate(options)
+        ) + "</div>"
+
+    out = ['<section class="vd"><div class="toolbar">']
+    out.append(seg("mode", [("curtain", "Curtain"), ("split", "Split"), ("onion", "Onion-skin")]))
+    if len(views) > 1:
+        out.append(seg("view", [(f"v{i}", v.get("name") or f"View {i + 1}") for i, v in enumerate(views)]))
+    out.append("</div>")
+    move = "var v=this.closest('.view');v.style.setProperty('--pos',this.value)"
+    jump = "var r=this.closest('.view').querySelector('input');r.value=this.value;r.oninput()"
+    for i, v in enumerate(views):
+        name = esc(v.get("name") or "")
+        (before, _), (after, width) = picture(base, v["before"], v), picture(base, v["after"], v)
+        out.append(
+            f'<div class="view v{i}" style="--width: {width}px"><div class="caption"><span class="before">{old}</span><span>{name}</span><span class="after">{new}</span></div>'
+            f'<div class="stage"><img class="new" alt="{new} {name}" src="{after}">'
+            f'<img class="old" alt="{old} {name}" src="{before}"><div class="line"></div></div>'
+            f'<div class="controls"><input type="range" min="0" max="100" value="50" aria-label="{old} / {new}" oninput="{move}">'
+            f'<button type="button" value="100" onclick="{jump}">{old}</button><button type="button" value="50" onclick="{jump}">50/50</button>'
+            f'<button type="button" value="0" onclick="{jump}">{new}</button></div></div>'
+        )
+    return "".join(out) + "</section>"
+
+
+def player(attrs, steps, base):
+    from PIL import Image, ImageChops
+
+    fps = float(attrs.get("fps") or 5)
+    frames, order = [], []
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            subprocess.run(
+                ["ffmpeg", "-loglevel", "error", "-i", str(base / attrs["src"]), "-vf", f"fps={fps},scale='min(1000,iw)':-2", f"{tmp}/%05d.png"],
+                check=True,
             )
-            for b, a in pairs
-        ),
+        except FileNotFoundError:
+            sys.exit("ffmpeg not found: brew install ffmpeg")
+        last = None
+        for path in sorted(Path(tmp).glob("*.png")):
+            im = Image.open(path).convert("RGB")
+            if last is None or ImageChops.difference(im, last).convert("L").point(lambda p: 255 if p > 12 else 0).getbbox():
+                frames.append(data_uri(im, 75))
+                last = im
+            order.append(len(frames) - 1)
+    if not frames:
+        sys.exit(f"no frame in {attrs['src']}")
+    show = (
+        "var p=this.closest('.player'),i=p.dataset.order.split(',')[this.value];"
+        "p.querySelectorAll('img').forEach(function(f,k){f.hidden=k!=i});"
+        f"p.querySelector('output').textContent=(this.value/{fps:g}).toFixed(1)+' s'"
     )
-    Path(out).write_text(page, encoding="utf-8")
-    print(out)
+    play = (
+        "var b=this,p=b.closest('.player'),r=p.querySelector('input');"
+        "if(p.timer){clearInterval(p.timer);p.timer=0;b.textContent='Play'}"
+        "else{if(r.value==r.max)r.value=0;b.textContent='Pause';p.timer=setInterval(function(){"
+        "if(r.value==r.max){b.click();return}r.value=+r.value+1;r.oninput()}," + f"{1000 / fps:g})" + "}"
+    )
+    seek = "var r=this.closest('.player').querySelector('input');r.value=this.value;r.oninput()"
+    images = "".join(f'<img alt="Frame {i + 1}" src="{f}"{" hidden" if i else ""}>' for i, f in enumerate(frames))
+    buttons = "".join(
+        f'<li><button type="button" value="{min(round(float(at) * fps), len(order) - 1)}" onclick="{seek}">{text}</button></li>' for at, text in steps
+    )
+    return (
+        f'<section class="player" data-order="{",".join(map(str, order))}"><div class="stage">{images}</div>'
+        f'<div class="controls"><button type="button" onclick="{play}">Play</button>'
+        f'<input type="range" min="0" max="{len(order) - 1}" value="0" aria-label="Position" oninput="{show}"><output>0.0 s</output></div>'
+        + (f"<ol>{buttons}</ol>" if buttons else "") + "</section>"
+    )
+
+
+class Body(HTMLParser):
+    def __init__(self, base):
+        super().__init__(convert_charrefs=False)
+        self.base, self.out, self.block, self.items, self.diffs = base, [], None, [], 0
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag in ("visual-diff", "video"):
+            self.block, self.items = attrs, []
+        elif self.block is not None:
+            if tag == "view":
+                self.items.append(attrs)
+            elif tag == "step":
+                self.items.append([attrs["at"], ""])
+        elif tag == "img" and not attrs["src"].startswith("data:"):
+            rest = "".join(f' {k}="{html.escape(v or "")}"' for k, v in attrs.items() if k not in ("src", "blur", "crop"))
+            self.out.append(f'<img{rest} src="{picture(self.base, attrs["src"], attrs)[0]}">')
+        else:
+            self.out.append(self.get_starttag_text())
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag in ("visual-diff", "video"):
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if tag == "visual-diff":
+            self.diffs += 1
+            self.out.append(visual_diff(self.diffs, self.block, self.items, self.base))
+            self.block = None
+        elif tag == "video":
+            self.out.append(player(self.block, self.items, self.base))
+            self.block = None
+        elif self.block is None:
+            self.out.append(f"</{tag}>")
+
+    def text(self, raw):
+        if self.block is None:
+            self.out.append(raw)
+        elif self.items and isinstance(self.items[-1], list):
+            self.items[-1][1] += raw.strip("\n")
+
+    def handle_data(self, data):
+        self.text(data)
+
+    def handle_entityref(self, name):
+        self.text(f"&{name};")
+
+    def handle_charref(self, name):
+        self.text(f"&#{name};")
+
+
+def page(source, out):
+    source = Path(source)
+    body = Body(source.parent)
+    body.feed(source.read_text(encoding="utf-8"))
+    body.close()
+    css = (Path(__file__).resolve().parent.parent / "assets" / "page.css").read_text(encoding="utf-8")
+    Path(out).write_text(
+        f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><style>\n{css}</style></head><body>\n{"".join(body.out)}</body></html>\n',
+        encoding="utf-8",
+    )
+    print(f"{out} {Path(out).stat().st_size / 1e6:.1f} MB")
 
 
 def main():
@@ -298,16 +396,16 @@ def main():
         c = sub.add_parser(name)
         c.add_argument("source")
         c.add_argument("-o", "--out", default="evidence.png")
-    d = sub.add_parser("visual-diff")
-    d.add_argument("source")
-    d.add_argument("-o", "--out", default="visual-diff.html")
+    h = sub.add_parser("page")
+    h.add_argument("source")
+    h.add_argument("-o", "--out", default="page.html")
     args = parser.parse_args()
     if args.cmd == "compose":
         compose(args.source, args.out)
     elif args.cmd == "render":
         render(args.source, args.out)
     else:
-        visual_diff(args.source, args.out)
+        page(args.source, args.out)
 
 
 if __name__ == "__main__":

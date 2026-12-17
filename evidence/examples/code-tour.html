@@ -1,0 +1,9 @@
+<div class="row"><span class="pill info">Code tour</span><span class="pill">2 files · 2 stops</span></div>
+<h1>How a search narrows the board</h1>
+<table><tr><th>Area</th><th>Before</th><th>After</th></tr><tr><td>Find work</td><td>Team filter</td><td>Search, Team and Priority combined</td></tr></table>
+
+<details open><summary>1. Combine the filters <span class="pill pass">Check</span></summary>
+<p><a href="https://github.com/OWNER/REPO/blob/SHA/src/board.ts#L20-L24">src/board.ts:20–24</a></p>
+<pre><del>- const visible = tasks.filter(inTeam)</del><ins>+ const visible = tasks.filter((t) =&gt; inTeam(t) &amp;&amp; matches(t, query))</ins></pre>
+<p class="note">Try: Engineering + <code>la-104</code> → one task.</p></details>
+<details><summary>2. Readiness reads every task <span class="pill warn">Watch-out</span></summary><p>It must use <code>tasks</code>, not <code>visible</code>.</p></details>
