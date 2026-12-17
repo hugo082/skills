@@ -67,7 +67,7 @@ record, or workflow status. Use existing plans and designs as context.
     input and expected result.
 
   ```bash
-  gh pr-artifact publish <PR> Evidence.md Assessment.md "Visual Diff.html" --attach evidence.png
+  gh pr-artifact publish <PR> Evidence.md#Evidence Assessment.md#Assessment 'visual-diff.html#Visual Diff' --attach evidence.png
   ```
 
 ## Report

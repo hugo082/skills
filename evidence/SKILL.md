@@ -22,7 +22,7 @@ scripts/evidence compose SPEC.json -o evidence.png
 - Same page before and after → also build a visual diff from the same spec:
 
 ```bash
-scripts/evidence visual-diff SPEC.json -o "Visual Diff.html"
+scripts/evidence visual-diff SPEC.json -o visual-diff.html
 ```
 
 ## Web recording
@@ -53,5 +53,5 @@ Images and GIFs: 10 MB. Videos: 100 MB. Recordings: 30 s.
 Publish as artifacts of the PR (`gh extension install github/gh-pr-artifact` when missing). Reference each composed image and recording in the Markdown by its local path, and attach it:
 
 ```bash
-gh pr-artifact publish <PR> Evidence.md "Visual Diff.html" --attach evidence.png --attach flow.webm
+gh pr-artifact publish <PR> Evidence.md#Evidence 'visual-diff.html#Visual Diff' --attach evidence.png --attach flow.webm
 ```
