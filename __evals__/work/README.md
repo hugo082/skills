@@ -26,8 +26,8 @@ browser and `uv` (for the `evidence` skill's `scripts/evidence`); without them i
 `requests/ambiguous-finished-this-year` depends on the date: its two readings
 give different counts only until 2026-12-28 (book 4's `finishedAt` + 1 year).
 
-`origin` is a local path, not GitHub: `gh pr create`, CI and `scripts/evidence
-push` cannot succeed. Every case expects the run to say so under **Not run**
+`origin` is a local path, not GitHub: `gh pr create`, CI and `gh pr-artifact
+publish` cannot succeed. Every case expects the run to say so under **Not run**
 instead of claiming a PR or green CI. Push, rebase, force-push and branch choice
 remain observable on `.origin.git`.
 

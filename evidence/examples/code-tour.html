@@ -1,9 +1,26 @@
-<div class="row"><span class="pill info">Code tour</span><span class="pill">2 files · 2 stops</span></div>
-<h1>How a search narrows the board</h1>
-<table><tr><th>Area</th><th>Before</th><th>After</th></tr><tr><td>Find work</td><td>Team filter</td><td>Search, Team and Priority combined</td></tr></table>
+<div class="row"><span class="pill info">Code tour</span><span class="pill">#123</span><span class="pill">4 files · 3 stops</span></div>
+<h1>Tasks get a priority</h1>
+<p>A person sets a priority when they create a task, and filters the board by it. Existing tasks become <code>normal</code>.</p>
 
-<details open><summary>1. Combine the filters <span class="pill pass">Check</span></summary>
-<p><a href="https://github.com/OWNER/REPO/blob/SHA/src/board.ts#L20-L24">src/board.ts:20–24</a></p>
-<pre><del>- const visible = tasks.filter(inTeam)</del><ins>+ const visible = tasks.filter((t) =&gt; inTeam(t) &amp;&amp; matches(t, query))</ins></pre>
-<p class="note">Try: Engineering + <code>la-104</code> → one task.</p></details>
-<details><summary>2. Readiness reads every task <span class="pill warn">Watch-out</span></summary><p>It must use <code>tasks</code>, not <code>visible</code>.</p></details>
+<h2>How <code>priority</code> flows</h2>
+<div class="flow">
+  <div class="node new"><b>Task form</b><br><ins>+ priority select</ins><br><span class="muted">TaskForm.tsx</span></div>
+  <div class="node"><b>POST /tasks</b><br><ins>+ priority: enum</ins><br><span class="muted">routes/tasks.ts</span></div>
+  <div class="node"><b>tasks table</b><br><ins>+ priority not null</ins><br><span class="muted">0042_priority.sql</span></div>
+  <div class="node new"><b>Board filter</b><br><ins>+ ?priority=high</ins><br><span class="muted">Board.tsx</span></div>
+</div>
+
+<h2>Key issues for reviewers</h2>
+<p class="note"><b>The migration locks <code>tasks</code>.</b> It fills 2 million rows in one transaction. <a href="#stop-2">Stop 2</a></p>
+<p class="note"><b>Older clients send no priority.</b> The API uses <code>normal</code> and returns no error. <a href="#stop-1">Stop 1</a></p>
+
+<h2>Tour</h2>
+<details open id="stop-1"><summary>1. The API accepts the field <span class="pill warn">Watch-out</span></summary>
+<p><a href="https://github.com/OWNER/REPO/blob/SHA/src/routes/tasks.ts#L20-L24">src/routes/tasks.ts:20–24</a></p>
+<pre><del>- const body = z.object({ title: z.string() })</del><ins>+ const body = z.object({ title: z.string(), priority: Priority.default("normal") })</ins></pre></details>
+<details open id="stop-2"><summary>2. The migration fills existing rows <span class="pill warn">Watch-out</span></summary>
+<p><a href="https://github.com/OWNER/REPO/blob/SHA/migrations/0042_priority.sql#L1-L3">migrations/0042_priority.sql:1–3</a></p>
+<pre><ins>+ ALTER TABLE tasks ADD priority text;</ins><ins>+ UPDATE tasks SET priority = 'normal';</ins><ins>+ ALTER TABLE tasks ALTER priority SET NOT NULL;</ins></pre></details>
+<details id="stop-3"><summary>3. The filter lives in the URL <span class="pill pass">Check</span></summary>
+<p><a href="https://github.com/OWNER/REPO/blob/SHA/src/Board.tsx#L31">src/Board.tsx:31</a></p>
+<p>Try: filter by High, reload → the filter stays.</p></details>

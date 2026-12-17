@@ -13,12 +13,16 @@ table { border-collapse: collapse; width: 100% } th, td { border: 1px solid var(
 .card, details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 10px 0 }
 summary { cursor: pointer; font-weight: 600 } summary .pill { float: right }
 .note { border-left: 3px solid var(--amber); padding: 6px 12px; background: var(--panel) }
-.bar { display: block; height: 12px; min-width: 2px; width: calc(var(--value) * 1%); background: var(--blue); border-radius: 3px } .bar.before { background: var(--muted) } .bar.after { background: var(--green) }
+.bar { display: block; height: 12px; min-width: 2px; width: calc(var(--value) * 1%); background: var(--blue); border-radius: 3px } .bar.before { background: var(--muted) } .bar.after { background: var(--blue) } td .bar + .bar { margin-top: 2px }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0 } .cards .card { margin: 0 } .value { font-size: 26px; font-weight: 600 }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted) } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px } i.before { background: var(--muted) } i.after { background: var(--blue) }
+svg { display: block; width: 100%; height: auto } svg text { fill: var(--muted); font-size: 12px } svg line { stroke: var(--line) } svg .limit { stroke: var(--text); stroke-dasharray: 4 4 } svg circle { stroke: var(--bg); stroke-width: 2 } svg .before { fill: var(--muted) } svg .after { fill: var(--blue) }
+.flow { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 10px 0 } .node { position: relative; flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--panel) } .node.new { border-color: var(--green) } .node + .node::before { content: "→"; position: absolute; left: -25px; top: calc(50% - 11px); color: var(--muted) } .node ins { color: var(--green); text-decoration: none }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 10px 0 }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 6px; padding: 2px } .seg label { padding: 4px 12px; border-radius: 4px; font-weight: 600; color: var(--muted); cursor: pointer }
 .seg input { position: absolute; opacity: 0 } .seg label:has(:checked) { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--line) } .seg label:has(:focus-visible) { outline: 2px solid var(--blue) }
 .view, .player { --pos: 50; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); margin: 10px 0 }
-.caption { display: flex; justify-content: space-between; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--muted) } .caption .before { color: var(--blue) } .caption .after { color: var(--green) }
+.caption { display: flex; justify-content: space-between; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--muted) } .caption .after { color: var(--blue) }
 .stage { display: grid; position: relative; border-block: 1px solid var(--line); background: #fff } .stage img { grid-area: 1 / 1; width: 100%; align-self: start; display: block; border-radius: 0 } .stage img[hidden] { display: none }
 .view .stage { max-width: var(--width); margin-inline: auto }
 .line { display: none; position: absolute; inset-block: 0; left: calc(var(--pos) * 1% - 1px); width: 3px; background: var(--blue) }
