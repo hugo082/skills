@@ -6,7 +6,7 @@ description: Capture, compose and publish evidence of a behaviour — annotated 
 ## Pick the format
 
 - A difference between two states (layout, text, badge, message, output) → before and after screenshots.
-- Behaviour over time (transition, animation, drag, loading, multi-step flow, streaming terminal output) → a GIF, plus screenshots of its end states.
+- Behaviour over time (transition, animation, drag, loading, multi-step flow, streaming terminal output) → a recording, plus screenshots of its end states.
 
 ## Screenshots
 
@@ -19,15 +19,15 @@ scripts/evidence compose SPEC.json -o evidence.png
 ```
 
 - Blur personal data and tokens with `blur` annotations.
-
-## Web GIF
-
-1. Record the browser with Playwright's `recordVideo` context option; close the context to write the video.
-2. Convert it:
+- Same page before and after → also build a visual diff from the same spec:
 
 ```bash
-scripts/evidence gif VIDEO.webm -o flow.gif [--start S] [--end S]
+scripts/evidence visual-diff SPEC.json -o "Visual Diff.html"
 ```
+
+## Web recording
+
+Record the browser with Playwright's `recordVideo` context option; close the context to write the WebM.
 
 ## Terminal GIF
 
@@ -46,14 +46,12 @@ Sleep 2s
 
 ## Limits
 
-Keep each GIF under 10 MB and under 30 s: trim, lower `--width` or `--fps`.
+Images and GIFs: 10 MB. Videos: 100 MB. Recordings: 30 s.
 
 ## Publish
 
-Push the composed images and GIFs of one change to the same branch, never the raw screenshots:
+Publish as artifacts of the PR (`gh extension install github/gh-pr-artifact` when missing). Reference each composed image and recording in the Markdown by its local path, and attach it:
 
 ```bash
-scripts/evidence push FILE --branch evidence/<id>
+gh pr-artifact publish <PR> Evidence.md "Visual Diff.html" --attach evidence.png --attach flow.webm
 ```
-
-It prints the Markdown line to paste in the PR body.

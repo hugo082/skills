@@ -40,7 +40,6 @@ record, or workflow status. Use existing plans and designs as context.
   the request names another. Push and open a PR.
 - PR already merged → never push to its branch. Branch from the PR's
   base and open a new PR.
-- Put the verifier's evidence lines in the PR body.
 
 ## Finish
 
@@ -49,8 +48,6 @@ record, or workflow status. Use existing plans and designs as context.
   pass locally.
 - **Verification** — the verifier's verdict on the final code is PASS
   or SKIP.
-- **Evidence** — the PR body shows the verifier's evidence, or the
-  verdict is SKIP with its reason.
 - **Reviews** — every review comment has a fix or a reply.
 - **Comments** — repo has a `comment-reviewer` agent → run it on the
   final diff; every `DELETE` and `MUST KILL` is fixed, every `UNSURE` is
@@ -62,6 +59,16 @@ record, or workflow status. Use existing plans and designs as context.
   logical change per commit, with a message that names it. No fixup, WIP, or review-round commits.
   Push with `--force-with-lease`; the CI check above applies to the
   rewritten head.
+- **Artifacts** — after the last push, the PR has:
+  - `Evidence`: verdict and composed image or recording per acceptance
+    criterion; none when the verdict is SKIP.
+  - `Visual Diff`: the verifier's visual diff, when it made one.
+  - `Assessment`: what changed, and reviewer focus: each check with its
+    input and expected result.
+
+  ```bash
+  gh pr-artifact publish <PR> Evidence.md Assessment.md "Visual Diff.html" --attach evidence.png
+  ```
 
 ## Report
 
@@ -72,7 +79,7 @@ Final message:
 
 **PR:** <link>
 **CI:** green | <each failing check + log evidence it fails on the base branch>
-**Evidence:** <image URL> | none: <reason no person sees a different output>
+**Artifacts:** <URL of each artifact> | no `Evidence`: <reason no person sees a different output>
 
 ### Changes
 <what changed>
