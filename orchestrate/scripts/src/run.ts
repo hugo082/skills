@@ -132,6 +132,40 @@ async function publishState(worktree?: string) {
   console.log(`state: ${s.state}\nmission: ${s.run.trackingEntity}\nstate line: ${stateLine(s)}`);
 }
 
+async function houstonJson(args: string[]): Promise<any> {
+  const p = Bun.spawn(["houston", ...args, "--json"], { stdout: "pipe", stderr: "ignore" });
+  const out = await new Response(p.stdout).text();
+  if ((await p.exited) !== 0) return null;
+  try {
+    return JSON.parse(out);
+  } catch {
+    return null;
+  }
+}
+
+async function acksWithoutSign(since: number): Promise<string[]> {
+  const session = (await houstonJson(["session", "status"]))?.session;
+  const me = session?.actor?.id;
+  if (!me) return [];
+  const list = await houstonJson(["thread", "list", "--status", "all"]);
+  const threads = await Promise.all(
+    (list?.threads ?? []).map((t: any) => houstonJson(["thread", "read", t.id])),
+  );
+  return threads.flatMap((d: any) =>
+    (d?.messages ?? [])
+      .filter(
+        (m: any, i: number, all: any[]) =>
+          m.tracking?.some(
+            (t: any) =>
+              t.holder?.sessionId === session.id && t.ackedAt && Date.parse(t.ackedAt) > since,
+          ) &&
+          !m.reactions?.some((g: any) => g.actors.some((a: any) => a.id === me)) &&
+          !all.slice(i + 1).some((r: any) => r.author.id === me),
+      )
+      .map((m: any) => `${m.id} (thread ${m.threadId})`),
+  );
+}
+
 async function hookStop() {
   const input = JSON.parse(await Bun.stdin.text());
   const msg: string = input.last_assistant_message ?? "";
@@ -170,6 +204,11 @@ async function hookStop() {
   if (s.state === "scheduled" && crons < 1)
     return block(
       "State is scheduled but no measurement is scheduled. Schedule each open monitor task's next measurement, or publish the state that holds.",
+    );
+  const silent = await acksWithoutSign(lastStop);
+  if (silent.length)
+    return block(
+      `Messages acked with no reaction or reply from you: ${silent.join(", ")}. Show your decision on each: houston thread react <message> <emoji>, or houston thread reply <thread>.`,
     );
   writeFileSync(f.stopMark, String(Date.now()));
 }

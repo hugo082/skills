@@ -1415,6 +1415,37 @@ async function publishState(worktree) {
 mission: ${s.run.trackingEntity}
 state line: ${stateLine(s)}`);
 }
+async function houstonJson(args) {
+  const p = Bun.spawn(["houston", ...args, "--json"], { stdout: "pipe", stderr: "ignore" });
+  const out = await new Response(p.stdout).text();
+  if ((await p.exited) !== 0) return null;
+  try {
+    return JSON.parse(out);
+  } catch {
+    return null;
+  }
+}
+async function acksWithoutSign(since) {
+  const session = (await houstonJson(["session", "status"]))?.session;
+  const me = session?.actor?.id;
+  if (!me) return [];
+  const list = await houstonJson(["thread", "list", "--status", "all"]);
+  const threads = await Promise.all(
+    (list?.threads ?? []).map((t) => houstonJson(["thread", "read", t.id])),
+  );
+  return threads.flatMap((d) =>
+    (d?.messages ?? [])
+      .filter(
+        (m, i, all) =>
+          m.tracking?.some(
+            (t) => t.holder?.sessionId === session.id && t.ackedAt && Date.parse(t.ackedAt) > since,
+          ) &&
+          !m.reactions?.some((g) => g.actors.some((a) => a.id === me)) &&
+          !all.slice(i + 1).some((r) => r.author.id === me),
+      )
+      .map((m) => `${m.id} (thread ${m.threadId})`),
+  );
+}
 async function hookStop() {
   const input = JSON.parse(await Bun.stdin.text());
   const msg = input.last_assistant_message ?? "";
@@ -1452,6 +1483,11 @@ async function hookStop() {
   if (s.state === "scheduled" && crons < 1)
     return block(
       "State is scheduled but no measurement is scheduled. Schedule each open monitor task's next measurement, or publish the state that holds.",
+    );
+  const silent = await acksWithoutSign(lastStop);
+  if (silent.length)
+    return block(
+      `Messages acked with no reaction or reply from you: ${silent.join(", ")}. Show your decision on each: houston thread react <message> <emoji>, or houston thread reply <thread>.`,
     );
   writeFileSync(f.stopMark, String(Date.now()));
 }
