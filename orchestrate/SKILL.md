@@ -265,9 +265,9 @@ Write these into the spec as values, addressed to the worker:
 - The answer wait completes with lines
   `event <seq> · <type> · thread <id> · message <id> · <author>: <body>`
   → a message in the thread of an open Request answers that Request;
-  any other message is a user message. Handle each, ack it with
+  any other message is a user message. React to each or reply in its
+  thread with your decision on it, handle it, ack it with
   `houston inbox ack <id>...`, then start the answer wait again.
-  React to each message to show your intent before handling it.
 - The answer wait completes with
   `event <seq> · task.updated · task #<n> · Owner: <task>`:
   - task canceled or deferred → stop its live workers;
