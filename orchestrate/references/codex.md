@@ -27,7 +27,19 @@ An open shell alone does not guarantee a new turn when a message arrives.
 If a required wake-up is unavailable, open a Houston blocker Request
 for the task and explain how to resume manually.
 
-**Recovery.** This skill provides no Codex hooks. Apply the End of turn
-checks yourself. After compaction, run `bun <skill dir>/scripts/run.js dir`
+**Hooks.** Check `/hooks` for the two trusted `hook-codex` commands.
+The first successful `state publish` binds the Run to the coordinator's
+`CODEX_THREAD_ID` (fallback `CODEX_SESSION_ID`) in the planning worktree.
+Publishing from a new coordinator transfers that binding. Other sessions
+skip both hooks. The final successful Stop for `complete` ends the binding.
+
+**Stop.** Check state publication, the final state line and Houston
+acknowledgements yourself when hooks are unavailable. The hook requests
+one correction, then warns if the problem persists. Always verify the
+inbox wait, live workers and scheduled measurements directly because
+Codex omits their counts.
+
+**Recovery.** On resume or compaction, `SessionStart` restores the Run
+state, open Requests and tasks. If missing, run `bun <skill dir>/scripts/run.js dir`
 in the planning worktree, read its `state.json`, then run
 `houston thread list --kind request` and `houston task list` before acting.
