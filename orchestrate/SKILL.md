@@ -47,13 +47,19 @@ directory.
 
 ## Start
 
+Read the guide for the client running this session before taking action.
+Use [Codex](references/codex.md) or [Claude Code](references/claude-code.md)
+for invocation, worker communication, inbox waits, scheduling and recovery.
+The hooks in this file's frontmatter apply to Claude Code only.
+
 1. Run `<skill dir>/scripts/overlay.sh orchestrate <planning worktree>`; the planning worktree is the current worktree. Exit 1
    → reply with its error and `**State:** not started`, create
    nothing, and end the turn.
    Precedence, highest first: the user's prompt and the input; changes
    the user made to the Mission's tasks in Houston; the overlay; this
    skill.
-2. **Stop gate.** The input (a document, issue, or prompt) states:
+2. **Stop gate.** For `resume <tracking entity>`, check the original Run
+   input. The input (a document, issue, or prompt) states:
    - **Outcome** — what changes for whom.
    - **Acceptance criteria** — externally observable, each testable.
    - **Exclusions** — what is out of scope.
@@ -67,8 +73,8 @@ directory.
 
 3. **Settings**, from the input, else the default:
    - **Merge policy** — who merges PRs. Default: the user.
-4. Prompt `/orchestrate resume <tracking entity>` → Resume. Any other
-   prompt:
+4. Invocation with `resume <tracking entity>` → Resume. Any other
+   invocation:
    1. Resolve the **tracking entity**: the one the input gives, else a new item titled after the
       outcome.
    2. Connect to Houston.
@@ -180,11 +186,12 @@ start the workers of each task it prints. It prints `taken before` →
 the workers start in the task's existing worktree. A monitor task it
 prints → schedule its first measurement.
 
-**Schedule a measurement.** `houston task defer <task id> --until
-<time>` and `CronCreate` with `recurring: false`, a cron expression
-pinned to that time, and the prompt `orchestrate: measure <task id>`.
-The time is the task's next Measure at, never on minute `:00` or
-`:30`.
+**Schedule a measurement.** At the task's next Measure at, never on
+minute `:00` or `:30`, the client must deliver one
+`orchestrate: measure <task id>` event. Check that the client can
+schedule it, then run `houston task defer <task id> --until <time>`
+and schedule the event per the client's guide. Confirm both before
+reporting the measurement as scheduled.
 
 **Revise the roadmap.** Run a Roadmap worker, described
 `<tracking entity id> - Roadmap`, with every result that arrived
@@ -289,7 +296,7 @@ Write these into the spec as values, addressed to the worker:
 Then take work, and end the turn per End of turn.
 
 **Answer a `needs-input`.** Log the answer in the asking worker's
-decision log, then reply with `SendMessage` to that worker.
+decision log, then resume that same worker with the answer.
 
 - **Approval request** → check it against the input's acceptance
   criteria, exclusions, and constraints, and the Run log. Required
@@ -325,9 +332,11 @@ not repeat it.
 
 - **Connect to Houston** — invoke the `houston` skill with the
   arguments `<tracking entity> "<title>"`. Declare the Mission as it
-  says, with `--resume "cd <planning worktree> && claude --resume
-  ${CLAUDE_SESSION_ID} /orchestrate resume <tracking entity>"`. Then
-  publish the state and start the answer wait. A houston command
+  says. When available, pass the client's resume command as one
+  `--resume` argument.
+  Shell-quote each value for the stored command, including the path,
+  session ID and prompt. Then publish the state and start the answer
+  wait. A houston command
   that says "no Houston session here" or that the session ended →
   connect to Houston again.
 - **Publish the state** — pipe the Run state as JSON into
@@ -353,9 +362,9 @@ not repeat it.
 - **Resolve** — `houston thread resolve <thread>` once its answer is
   handled, or once it is no longer needed. A Request the user closes
   is no longer open: treat its question as withdrawn.
-- **Answer wait** — `houston inbox wait`, as a background Bash command
-  (`run_in_background`). Keep exactly one in flight while the state is
-  not complete.
+- **Answer wait** — keep exactly one `houston inbox wait` in flight
+  while the state is not complete. Follow the client's guide to collect
+  its result and handle it under Events.
 - **Attach** — each published document and each PR as a link with
   `houston attachment add --url <url> --name "<name>"`, once; the Run
   log file with `houston attachment add --file <Run log>` when the
