@@ -27,7 +27,14 @@ An open shell alone does not guarantee a new turn when a message arrives.
 If a required wake-up is unavailable, open a Houston blocker Request
 for the task and explain how to resume manually.
 
-**Recovery.** This skill provides no Codex hooks. Apply the End of turn
-checks yourself. After compaction, run `bun <skill dir>/scripts/run.js dir`
+**Stop.** This skill does not register a Codex hook. Apply the End of turn
+checks yourself. For a hook scoped to the coordinator's Run,
+`bun <skill dir>/scripts/run.js hook-stop` accepts the Codex Stop payload
+on stdin. It checks state publication, the final state line and Houston
+acknowledgements. Codex omits background task and timer counts, so verify
+the inbox wait, live workers and scheduled measurements directly.
+Keep this hook out of unrelated sessions, which have no Run to publish.
+
+**Recovery.** After compaction, run `bun <skill dir>/scripts/run.js dir`
 in the planning worktree, read its `state.json`, then run
 `houston thread list --kind request` and `houston task list` before acting.

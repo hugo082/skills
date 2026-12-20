@@ -8,7 +8,14 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 // @ts-expect-error resolved by build.ts
 import validateState from "virtual:state-validator";
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, join } from "node:path";
 
 type RunState = {
@@ -169,15 +176,19 @@ async function acksWithoutSign(since: number): Promise<string[]> {
 async function hookStop() {
   const input = JSON.parse(await Bun.stdin.text());
   const msg: string = input.last_assistant_message ?? "";
-  const tasks: number = (input.background_tasks ?? []).length;
-  const crons: number = (input.session_crons ?? []).length;
+  const codex = typeof input.turn_id === "string";
+  const tasks: number | undefined = input.background_tasks?.length ?? (codex ? undefined : 0);
+  const crons: number | undefined = input.session_crons?.length ?? (codex ? undefined : 0);
+  const allow = () => {
+    if (codex) console.log("{}");
+  };
   const block = (reason: string) => {
     console.log(JSON.stringify({ decision: "block", reason }));
     process.exit(0);
   };
   const line = [...msg.matchAll(/^\*\*State:\*\* *(.+?) *(?:·.*)?$/gm)].at(-1);
   const said = line?.[1];
-  if (said === "not started") return;
+  if (said === "not started") return allow();
 
   const dir = runDir(input.cwd);
   const f = files(dir);
@@ -193,15 +204,15 @@ async function hookStop() {
     );
   if (said !== s.state || (s.missionUrl && !line?.[0].includes(`](${s.missionUrl})`)))
     return block(`End the turn with the line ${stateLine(s)}, matching the published state.`);
-  if (s.state !== "complete" && tasks < 1)
+  if (s.state !== "complete" && tasks === 0)
     return block(
       "No answer wait is in flight. Start houston inbox wait in the background, then end the turn.",
     );
-  if (s.state === "running" && tasks < s.workers.length + 1)
+  if (s.state === "running" && tasks !== undefined && tasks < s.workers.length + 1)
     return block(
       "State is running but fewer background tasks than workers plus the answer wait are in flight. Start every ready task, or publish the state that holds.",
     );
-  if (s.state === "scheduled" && crons < 1)
+  if (s.state === "scheduled" && crons === 0)
     return block(
       "State is scheduled but no measurement is scheduled. Schedule each open monitor task's next measurement, or publish the state that holds.",
     );
@@ -211,6 +222,7 @@ async function hookStop() {
       `Messages acked with no reaction or reply from you: ${silent.join(", ")}. Show your decision on each: houston thread react <message> <emoji>, or houston thread reply <thread>.`,
     );
   writeFileSync(f.stopMark, String(Date.now()));
+  allow();
 }
 
 async function hookSessionStart() {
