@@ -92,13 +92,15 @@ wraps the session so a reviewer can replay what you saw (recording,
 screenshots). Drive the surface without it and you get a verdict with
 no replay.
 
-Each package or app keeps its own at `<dir>/.claude/skills/verifier/`,
-next to the code it verifies. For each directory the diff touches, use
-the one in the nearest directory at or above it, up to the repo root:
+For each directory the diff touches, search for `verifier` from that
+directory up to and including the repository root. At each level,
+use the first file that exists in this order.
 
-```bash
-ls -d <touched-dir>/.claude/skills/verifier   # then each parent up to the root
-```
+1. `.agents/skills/<skill>/SKILL.md`
+2. `.claude/skills/<skill>/SKILL.md`
+
+Only if the entire search finds no `verifier`, repeat it for `run`
+from the same starting directory. Read the selected file directly.
 
 - **`verifier`** → follow its SKILL.md. Stale verifier (fails on
   mechanics unrelated to the change) → ask the user whether to patch
