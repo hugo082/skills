@@ -1,6 +1,6 @@
 ---
 name: anti-slop
-description: Install or update anti-slop in a repository, the dmmulroy/anti-slop Oxlint rules plus this overlay of extra rules (no-comments with its gate and Haiku reviewer). Use when adding anti-slop to a repository, picking up a new upstream or overlay version, or migrating an existing installation.
+description: Install or update anti-slop in a repository, the dmmulroy/anti-slop Oxlint rules plus this overlay of extra rules (no-comments with its gate and review prompt). Use when adding anti-slop to a repository, picking up a new upstream or overlay version, or migrating an existing installation.
 ---
 
 # anti-slop
@@ -16,16 +16,20 @@ Neither skill is added to the repository.
 
 1. **Upstream.** Make sure that the upstream anti-slop plugin is installed and current. If it is not, install or update it with [its skill](https://github.com/dmmulroy/anti-slop/tree/main/skills/install-anti-slop).
 2. **Overlay.**
-   - Fresh install: copy `assets/` except the agent files (`assets/rules/*/*-reviewer.md`) to a directory that fits the repository's tooling layout, such as next to the upstream plugin.
+   - Fresh install: copy all of `assets/` to a directory that fits the repository's tooling layout, such as next to the upstream plugin.
    - Existing overlay: merge this skill's files into the installed ones three-way. The base is `https://raw.githubusercontent.com/hugo082/skills/<revision>/anti-slop/assets/<path>` at the revision recorded by the last install. Keep local edits. Ask the user when both sides changed the same behavior.
-   - In both cases, copy each agent file (`assets/rules/*/*-reviewer.md`) with `<overlay>` replaced by the installed path, to `.claude/agents/`, or to the equivalent for another harness, with a small model.
+   - When upgrading from a custom reviewer, merge any local prompt edits from `.claude/agents/comment-reviewer.md` or its equivalent into `rules/no-comment/comment-reviewer.md` in the overlay. Remove the old agent definition only if the previous install created it and no other workflow uses it.
    - Add the overlay directory to the lint and format ignore patterns, and register its `index.ts` in `jsPlugins` under the name `anti-slop-overlay`.
 3. **Rules.**
    - For each overlay rule, follow `assets/rules/<rule>/README.md` for options and rollout.
    - Keep the `no-comments` `markers` a superset of the markers of upstream `require-safety-comment-for-type-assertion`.
    - Make sure that no hook runs `--fix-suggestions`.
-4. **Agent instructions.** Add this line to `AGENTS.md`, `CLAUDE.md` or the equivalent: `No comments except directives, SAFETY:/EXTERNAL: markers and ≤3-line JSDoc on exports; run the comment-reviewer agent before a PR.` When the repository owns a workflow skill that ends in a PR, add the reviewer call there. Otherwise, tell the user where it belongs.
+4. **Agent instructions.** Add or update the following instruction in the repository's `AGENTS.md`, `CLAUDE.md` or equivalent. Replace `<overlay>` with the installed repository-relative path. Update any PR workflow owned by the repository to use the same prompt.
+
+   > No comments except directives, SAFETY:/EXTERNAL: markers and ≤3-line JSDoc on exports. Before opening a PR, start a read-only sub-agent with the prompt at `<overlay>/rules/no-comment/comment-reviewer.md`. Pass the prompt path and PR base ref. Resolve its findings before opening the PR.
+
 5. **Verify.**
+   - Run the review as instructed above and check that the sub-agent can find the inventory and return a summary.
    - Run the repository's lint and typecheck (`vp check` for Vite+).
    - Run `comments.mjs --all` on the source tree: it must load the plugin and give a baseline per kind.
    - Lint a scratch file that has a narration comment: the lint must fail on it.
