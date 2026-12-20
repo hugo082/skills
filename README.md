@@ -35,7 +35,17 @@ Install anti-slop rules in this repository: run `vp dlx skills use hugo082/skill
 
 ## Project overlays
 
-Skills stay tool-agnostic. Per-project knowledge (tracker, logs, conventions) lives outside the skills, in `~/.claude/skill-overlays/<owner>-<repo>/<skill>/SKILL.md`, where `<owner>-<repo>` comes from `git remote get-url origin` (e.g. `~/.claude/skill-overlays/grasp-gg-poc.grasp.gg/orchestrate/SKILL.md`). A skill that supports overlays runs its `scripts/overlay.sh <skill> <repo path>` first, which prints `overlay: <file>` and that file when it exists, `overlay: none (<file>)` otherwise, and exits 1 when `<repo path>` is not a git repository with an origin remote. Supported so far: `orchestrate`.
+Keep project conventions, tracker details and log locations in `~/.agents/skill-overlays/<owner>-<repo>/<skill>/SKILL.md`. For example, `orchestrate` in `grasp-gg/poc.grasp.gg` reads `~/.agents/skill-overlays/grasp-gg-poc.grasp.gg/orchestrate/SKILL.md`. Move an existing Claude overlay there to share it with Codex.
+
+`orchestrate` runs `scripts/overlay.sh <skill> <repo path>` at startup. The script derives the project key from the Git origin and loads the first matching file under these roots, in order.
+
+| Session         | Detection                               | Search order                                          |
+| --------------- | --------------------------------------- | ----------------------------------------------------- |
+| Codex           | `CODEX_THREAD_ID` or `CODEX_SESSION_ID` | `~/.agents`, `$CODEX_HOME` if set, `~/.codex`         |
+| Claude Code     | `CLAUDECODE` or `CLAUDE_SESSION_ID`     | `~/.agents`, `$CLAUDE_CONFIG_DIR` if set, `~/.claude` |
+| Both or neither | Ambiguous or unknown session            | `~/.agents` only                                      |
+
+The script prints `overlay: <file>` followed by the contents, or `overlay: none (<shared path>)` if no file matches. It exits 1 if the repository has no origin.
 
 ## Skills index
 
