@@ -4,6 +4,7 @@
 //   run.js state publish [worktree]  validate the state JSON on stdin, publish it to Houston
 //   run.js hook-stop                 Stop hook (hook input on stdin)
 //   run.js hook-session-start        SessionStart hook (hook input on stdin)
+//   run.js hook-codex                Session-scoped Codex Stop and SessionStart
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 // @ts-expect-error resolved by build.ts
@@ -33,6 +34,7 @@ type RunState = {
   workers: { id: string; task: string; role: string; worktree: string }[];
   scheduled: { task: string; at: string }[];
   missionUrl?: string;
+  codexThreadId?: string;
   updatedAt: string;
 };
 
@@ -131,6 +133,7 @@ async function publishState(worktree?: string) {
         'When it says "no Houston session here" or that the session ended, connect to Houston again, then publish again.',
     );
   s.missionUrl = missionUrl();
+  s.codexThreadId = process.env.CODEX_THREAD_ID || process.env.CODEX_SESSION_ID;
   s.updatedAt = new Date().toISOString();
   mkdirSync(dir, { recursive: true });
   const f = files(dir);
@@ -173,8 +176,7 @@ async function acksWithoutSign(since: number): Promise<string[]> {
   );
 }
 
-async function hookStop() {
-  const input = JSON.parse(await Bun.stdin.text());
+async function hookStop(input: HookInput, dir: string, s: RunState | null) {
   const msg: string = input.last_assistant_message ?? "";
   const codex = typeof input.turn_id === "string";
   const tasks: number | undefined = input.background_tasks?.length ?? (codex ? undefined : 0);
@@ -183,16 +185,17 @@ async function hookStop() {
     if (codex) console.log("{}");
   };
   const block = (reason: string) => {
+    if (codex && input.stop_hook_active) {
+      console.log(JSON.stringify({ systemMessage: reason }));
+      return;
+    }
     console.log(JSON.stringify({ decision: "block", reason }));
-    process.exit(0);
   };
   const line = [...msg.matchAll(/^\*\*State:\*\* *(.+?) *(?:·.*)?$/gm)].at(-1);
   const said = line?.[1];
   if (said === "not started") return allow();
 
-  const dir = runDir(input.cwd);
   const f = files(dir);
-  const s = readState(dir);
   if (!s)
     return block(
       `No Run state at ${f.state}. Publish it with the orchestrate skill's run.js state publish, then end the turn per End of turn.`,
@@ -225,9 +228,8 @@ async function hookStop() {
   allow();
 }
 
-async function hookSessionStart() {
-  const input = JSON.parse(await Bun.stdin.text());
-  const f = files(runDir(input.cwd));
+function hookSessionStart(dir: string) {
+  const f = files(dir);
   if (!existsSync(f.state)) return;
   console.log(`orchestrate Run state, as last published (${f.state}):\n${read(f.state)}`);
   const r = spawnSync("houston", ["thread", "list", "--kind", "request"], { encoding: "utf8" });
@@ -242,6 +244,38 @@ async function hookSessionStart() {
       ? `\nTasks of the Run's Houston Mission:\n${t.stdout.trim()}`
       : "\nThe tasks could not be read. Run houston task list before acting.",
   );
+}
+
+type HookInput = {
+  cwd: string;
+  session_id?: string;
+  hook_event_name: string;
+  turn_id?: string;
+  stop_hook_active?: boolean;
+  last_assistant_message?: string | null;
+  background_tasks?: unknown[];
+  session_crons?: unknown[];
+};
+
+async function runHook(command: string) {
+  const input: HookInput = JSON.parse(await Bun.stdin.text());
+  const dir = runDir(input.cwd);
+  const state = readState(dir);
+  if (command === "hook-codex") {
+    if (
+      !state?.codexThreadId ||
+      input.session_id !== state.codexThreadId ||
+      (state.state === "complete" &&
+        Date.parse(state.updatedAt) <= Number(read(files(dir).stopMark)))
+    ) {
+      console.log("{}");
+      return;
+    }
+    if (input.hook_event_name === "SessionStart") return hookSessionStart(dir);
+    if (input.hook_event_name !== "Stop") return;
+  }
+  if (command === "hook-session-start") return hookSessionStart(dir);
+  await hookStop(input, dir, state);
 }
 
 function fail(msg: string): never {
@@ -259,11 +293,10 @@ switch (cmd) {
     await publishState(rest[0]);
     break;
   case "hook-stop":
-    await hookStop();
-    break;
   case "hook-session-start":
-    await hookSessionStart();
+  case "hook-codex":
+    await runHook(cmd);
     break;
   default:
-    fail("usage: run.js dir|state publish|hook-stop|hook-session-start [arg]");
+    fail("usage: run.js dir|state publish|hook-stop|hook-session-start|hook-codex [arg]");
 }

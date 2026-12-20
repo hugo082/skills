@@ -1406,6 +1406,7 @@ async function publishState(worktree) {
         'When it says "no Houston session here" or that the session ended, connect to Houston again, then publish again.',
     );
   s.missionUrl = missionUrl();
+  s.codexThreadId = process.env.CODEX_THREAD_ID || process.env.CODEX_SESSION_ID;
   s.updatedAt = new Date().toISOString();
   mkdirSync(dir, { recursive: true });
   const f = files(dir);
@@ -1446,8 +1447,7 @@ async function acksWithoutSign(since) {
       .map((m) => `${m.id} (thread ${m.threadId})`),
   );
 }
-async function hookStop() {
-  const input = JSON.parse(await Bun.stdin.text());
+async function hookStop(input, dir, s) {
   const msg = input.last_assistant_message ?? "";
   const codex = typeof input.turn_id === "string";
   const tasks = input.background_tasks?.length ?? (codex ? undefined : 0);
@@ -1456,15 +1456,16 @@ async function hookStop() {
     if (codex) console.log("{}");
   };
   const block = (reason) => {
+    if (codex && input.stop_hook_active) {
+      console.log(JSON.stringify({ systemMessage: reason }));
+      return;
+    }
     console.log(JSON.stringify({ decision: "block", reason }));
-    process.exit(0);
   };
   const line = [...msg.matchAll(/^\*\*State:\*\* *(.+?) *(?:\u00B7.*)?$/gm)].at(-1);
   const said = line?.[1];
   if (said === "not started") return allow();
-  const dir = runDir(input.cwd);
   const f = files(dir);
-  const s = readState(dir);
   if (!s)
     return block(
       `No Run state at ${f.state}. Publish it with the orchestrate skill's run.js state publish, then end the turn per End of turn.`,
@@ -1496,9 +1497,8 @@ async function hookStop() {
   writeFileSync(f.stopMark, String(Date.now()));
   allow();
 }
-async function hookSessionStart() {
-  const input = JSON.parse(await Bun.stdin.text());
-  const f = files(runDir(input.cwd));
+function hookSessionStart(dir) {
+  const f = files(dir);
   if (!existsSync(f.state)) return;
   console.log(`orchestrate Run state, as last published (${f.state}):
 ${read(f.state)}`);
@@ -1521,6 +1521,26 @@ ${t.stdout.trim()}`
 The tasks could not be read. Run houston task list before acting.`,
   );
 }
+async function runHook(command) {
+  const input = JSON.parse(await Bun.stdin.text());
+  const dir = runDir(input.cwd);
+  const state = readState(dir);
+  if (command === "hook-codex") {
+    if (
+      !state?.codexThreadId ||
+      input.session_id !== state.codexThreadId ||
+      (state.state === "complete" &&
+        Date.parse(state.updatedAt) <= Number(read(files(dir).stopMark)))
+    ) {
+      console.log("{}");
+      return;
+    }
+    if (input.hook_event_name === "SessionStart") return hookSessionStart(dir);
+    if (input.hook_event_name !== "Stop") return;
+  }
+  if (command === "hook-session-start") return hookSessionStart(dir);
+  await hookStop(input, dir, state);
+}
 function fail(msg) {
   console.error(msg);
   process.exit(1);
@@ -1535,11 +1555,10 @@ switch (cmd) {
     await publishState(rest[0]);
     break;
   case "hook-stop":
-    await hookStop();
-    break;
   case "hook-session-start":
-    await hookSessionStart();
+  case "hook-codex":
+    await runHook(cmd);
     break;
   default:
-    fail("usage: run.js dir|state publish|hook-stop|hook-session-start [arg]");
+    fail("usage: run.js dir|state publish|hook-stop|hook-session-start|hook-codex [arg]");
 }

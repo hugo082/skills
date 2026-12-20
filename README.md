@@ -27,6 +27,12 @@ vp dlx skills add https://github.com/hugo082/skills --skill orca-wk-prd
 vp dlx skills add https://github.com/hugo082/skills --skill orca-wk-task
 ```
 
+### Codex hooks for `orchestrate`
+
+From this checkout, `pnpm run use` installs the selected skills and adds `Stop` and `SessionStart` to `$CODEX_HOME/hooks.json` (default `~/.codex/hooks.json`). If you already installed `orchestrate` globally with `skills add`, run `bun ~/.agents/skills/orchestrate/scripts/install-codex-hooks.mjs` instead. Repeating the installation preserves existing hooks and skips duplicates.
+
+Open `/hooks` in Codex and review both commands before enabling them. They require Bun and the Houston CLI. The first successful Run publication activates checks for that coordinator in its planning worktree. See the [Codex guide](orchestrate/references/codex.md) for recovery and limitations.
+
 ### `anti-slop`
 
 ```text
