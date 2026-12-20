@@ -29,9 +29,11 @@ record, or workflow status. Use existing plans and designs as context.
 
 ## Verify
 
-**Run the** `verify` **skill on every change.** Its only input is a brief filled per [`verify`'s brief](<skill>/verify/references/brief.md).
+**For every change, start a fresh sub-agent to run the `verify` skill.**
+Give it only the completed [verification brief](<skill>/verify/references/brief.md).
+Wait for its verdict.
 
-- FAIL → fix, then verify again with a new brief on the new head.
+- FAIL → fix, then start a fresh verifier with a new brief on the new head.
 - Blocked needs → ask the user for them. Never skip verification.
 
 ## Deliver
