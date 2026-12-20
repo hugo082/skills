@@ -38,10 +38,15 @@ Wait for its verdict.
 
 ## Deliver
 
-- Rebase on the latest PR base branch: the repo's default branch unless
-  the request names another. Push and open a PR.
 - PR already merged → never push to its branch. Branch from the PR's
   base and open a new PR.
+- Rebase on the latest PR base branch: the repo's default branch unless
+  the request names another.
+- If the repo provides an anti-slop `rules/no-comment/comment-reviewer.md`
+  prompt, start a read-only sub-agent with that prompt, its path and the
+  PR base ref. Fix each `DELETE` and `MUST KILL`. Verify or delete each
+  `UNSURE`. Repeat the review if the diff changes.
+- Push and open the PR.
 
 ## Finish
 
@@ -51,9 +56,6 @@ Wait for its verdict.
 - **Verification** — the verifier's verdict on the final code is PASS
   or SKIP.
 - **Reviews** — every review comment has a fix or a reply.
-- **Comments** — repo has a `comment-reviewer` agent → run it on the
-  final diff; every `DELETE` and `MUST KILL` is fixed, every `UNSURE` is
-  verified or deleted.
 - **History** — after the last change, a `sonnet` sub-agent rewrites
   the branch into atomic commits, never the main session. Rewrite only
   the commits after the head of the previous rewrite; with no previous

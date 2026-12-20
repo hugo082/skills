@@ -1,6 +1,6 @@
 # no-comments
 
-Rejects every comment that does not match a form on the keep list. The keep list is adapted from Comment Sicko in cursor/plugins pstack. The rule checks the form. `comment-reviewer.md` judges the content.
+Rejects every comment that does not match a form on the keep list. The keep list is adapted from Comment Sicko in cursor/plugins pstack. The rule checks the form. For a content review, start a read-only sub-agent with [the review prompt](comment-reviewer.md), its path and the PR base ref or paths to review.
 
 Kept: tool directives and shebangs, a license header before the first code, comments that contain a marker (`SAFETY:`, `EXTERNAL:` for a constraint that the repository cannot change), and JSDoc on an exported symbol (or a member of one, or a Vue macro prop) with at most `maxJsdocLines` prose lines. Contract tags (`@param`, `@returns`, `@throws`, `@typeParam`, `@template`, `@deprecated`, `@see`) do not count toward the limit.
 
