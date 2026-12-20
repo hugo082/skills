@@ -56,8 +56,9 @@ Wait for its verdict.
 - **Verification** — the verifier's verdict on the final code is PASS
   or SKIP.
 - **Reviews** — every review comment has a fix or a reply.
-- **History** — after the last change, a `sonnet` sub-agent rewrites
-  the branch into atomic commits, never the main session. Rewrite only
+- **History** — after the last change, a sub-agent rewrites
+  the branch into atomic commits, never the main session. Prefer a
+  balanced general-purpose model when available. Rewrite only
   the commits after the head of the previous rewrite; with no previous
   rewrite, start from the merge base with the PR's base branch. One
   logical change per commit, with a message that names it. No fixup, WIP, or review-round commits.
