@@ -36,7 +36,7 @@ other workers. A task decision never contradicts the Run log; one that
 would is an input decision.
 
 `log-decision.sh` prints `rows: <n>`. Run log over 50 rows, with no
-Roadmap worker live → a `haiku` worker rewrites it with
+Roadmap worker live → a separate worker rewrites it with
 one row per decision still in force and appends every removed row to
 `<planning worktree>/decisions-<tracking entity id>.archive.tsv`.
 
@@ -145,22 +145,22 @@ other dependency; no such branch → no base yet.
 
 ## Workers
 
-A worker is a background subagent, described `<task id> - <role>`,
-started on the model below with a spec that names its skill. A task's
-code changes are always made in its own task worktree,
+A worker is a background subagent described as `<task id> - <role>`.
+Name its skill in the spec and leave model selection to the harness.
+A task's code changes are always made in its own task worktree,
 `<planning worktree>/.worktrees/<task id>`, ignored by git, on a branch
 named after the task and based on the task's base, created before its
 first worker starts.
 
-Default skill and model per need; use another when the task needs it:
+Use these default skills unless the task calls for another.
 
-| Need               | Skill                | Model              |
-| ------------------ | -------------------- | ------------------ |
-| Research questions | `research-questions` | `opus`             |
-| Research           | `research`           | `sonnet`           |
-| Roadmap            | `v-slices`           | `opus`             |
-| Work               | `work`               | `opus`             |
-| Monitor, operation | none                 | `opus` or `sonnet` |
+| Need               | Skill                |
+| ------------------ | -------------------- |
+| Research questions | `research-questions` |
+| Research           | `research`           |
+| Roadmap            | `v-slices`           |
+| Work               | `work`               |
+| Monitor, operation | none                 |
 
 Workers per task kind:
 
