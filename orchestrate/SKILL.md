@@ -36,8 +36,9 @@ other workers. A task decision never contradicts the Run log; one that
 would is an input decision.
 
 `log-decision.sh` prints `rows: <n>`. Run log over 50 rows, with no
-Roadmap worker live → a separate worker rewrites it with
-one row per decision still in force and appends every removed row to
+Roadmap worker live → delegate compaction to a separate worker.
+Prefer a fast, lightweight model. The worker keeps one row per decision
+still in force and appends every removed row to
 `<planning worktree>/decisions-<tracking entity id>.archive.tsv`.
 
 This session changes no repository file other than the Run log. It
@@ -146,21 +147,24 @@ other dependency; no such branch → no base yet.
 ## Workers
 
 A worker is a background subagent described as `<task id> - <role>`.
-Name its skill in the spec and leave model selection to the harness.
+Name its skill in the spec. When the harness allows model selection,
+choose the closest available match to the preference below. Otherwise
+use the configured default.
+
 A task's code changes are always made in its own task worktree,
 `<planning worktree>/.worktrees/<task id>`, ignored by git, on a branch
 named after the task and based on the task's base, created before its
 first worker starts.
 
-Use these default skills unless the task calls for another.
+Use these defaults unless the task calls for a different skill or model.
 
-| Need               | Skill                |
-| ------------------ | -------------------- |
-| Research questions | `research-questions` |
-| Research           | `research`           |
-| Roadmap            | `v-slices`           |
-| Work               | `work`               |
-| Monitor, operation | none                 |
+| Need               | Skill                | Preferred model                                                             |
+| ------------------ | -------------------- | --------------------------------------------------------------------------- |
+| Research questions | `research-questions` | Strongest reasoning model                                                   |
+| Research           | `research`           | Balanced general-purpose model                                              |
+| Roadmap            | `v-slices`           | Strongest reasoning model                                                   |
+| Work               | `work`               | Strongest coding and reasoning model                                        |
+| Monitor, operation | none                 | Balanced for routine steps, strongest reasoning model for complex decisions |
 
 Workers per task kind:
 
