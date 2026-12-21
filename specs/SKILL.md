@@ -5,7 +5,7 @@ description: Read, write or review domain models and contracts in SPEC.md and li
 
 # Domain contract
 
-Root `SPEC.md` defines the domain and maps bounded contexts. Keep local contracts beside the code that owns the behavior. Before domain changes, apply `§G`, `§C`, `§V`, affected `§I` promises and relevant `§X` entries. Follow links to affected topics and referenced rules across contexts.
+Root `SPEC.md` defines the domain and maps bounded contexts. Each bounded context has at most one local `SPEC.md`, at its root. Use sections for aggregates, policies and workflows within that context. Before domain changes, apply `§G`, `§C`, `§V`, affected `§I` promises and relevant `§X` entries. Apply the relevant sections of each affected context and any rules they reference.
 
 ## What the spec must settle
 
