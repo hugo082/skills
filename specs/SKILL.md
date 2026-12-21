@@ -1,16 +1,18 @@
 ---
 name: specs
-description: Read, write or review domain contracts in SPEC.md and linked files. Use before domain changes, when defining a model or its invariants, and when code conflicts with a spec.
+description: Read, write or review domain models and contracts in SPEC.md and linked files. Use before domain changes, when defining a model or its invariants, and when code conflicts with a spec.
 ---
 
 # Domain contract
 
-Root `SPEC.md` holds shared intent and indexes bounded contexts. Before domain changes, apply `§C`, `§V`, affected `§I` promises and relevant `§X` entries. Follow links to affected topics and referenced rules across contexts.
+Root `SPEC.md` defines the domain and maps bounded contexts. Keep local contracts beside the code that owns the behavior. Before domain changes, apply `§G`, `§C`, `§V`, affected `§I` promises and relevant `§X` entries. Follow links to affected topics and referenced rules across contexts.
 
 ## What the spec must settle
 
-- **Boundary** — Name the context that can change each fact, the decisions it owns and where adjacent responsibilities belong. Define ambiguous terms in their owning context.
-- **Model** — For each affected aggregate, identify its root, its identity across changes, which children share its lifecycle and which changes must succeed or fail together. Distinguish authoritative facts from derived views.
+- **Domain** — Describe the business problem, who faces it, the outcome they need and what lies outside the domain. Name the capabilities of each subdomain.
+- **Bounded contexts** — Define where each model applies, which decisions and facts it owns, and which belong to neighboring contexts.
+- **Ubiquitous language** — Define the business terms and actions used in the rules. Where meanings differ across contexts, give the translation. Flag misleading synonyms.
+- **Model** — For each aggregate, name its root and the invariants it protects. Define entity identity and lifecycle, value object equality and which changes must succeed together. Identify policies that span aggregates and distinguish authoritative facts from derived views.
 - **Transitions** — For each changed operation, specify who may act, the allowed prior state, the resulting state and the effects of rejection. Include retry or concurrent outcomes where they affect the result.
 - **Invariants** — Give each rule that can fail independently a stable ID. State its scope, condition and required or forbidden outcome so a concrete violation is recognizable. Include units, time boundaries and exceptions where decisive.
 - **Events** — For a published event, name the producer, triggering fact and the decision each consumer makes. Distinguish immediate guarantees from what becomes true after delivery.

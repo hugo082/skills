@@ -2,38 +2,46 @@
 
 ## Root
 
-- `## §G GOAL` — product intent and explicit non-goals.
+- `## §G GOAL` — domain, actors, business outcome, subdomains and exclusions.
 - `## §C CONSTRAINTS` — shared decisions, reasons and rejected alternatives.
-- `## §I INTERFACES` — external promises grouped by surface and dependent party. Large surfaces can link to `specs/interfaces/<surface>.md`.
+- `## §I INTERFACES` — external promises grouped by surface and dependent party. Link detailed contracts beside the owning surface.
 - `## §V INVARIANTS` — cross-cutting rules. Local rules belong to their context.
 - `## §X CONTEXTS` — one entry per bounded context with a unique, stable three-letter code.
 
-## Contexts and topics
+## Local specs
 
-Keep small contexts inline. When independent changes require reading unrelated material, keep the heading and ownership boundary in `§X` and link the name to the remaining context content.
+Link each context in `§X` to `SPEC.md` beside its domain code. If several apps use the same model, link once to the owner. Keep a context inline when it has no distinct home.
 
 ```md
-### ord - [Orders](specs/ord.md)
+## §G GOAL
 
-purpose: owns order acceptance and cancellation. Payments owns settlement.
+Buyers need to withdraw purchases before dispatch so warehouses can release reserved stock. Orders handles purchase commitments and Inventory manages stock availability. Carrier routing is out of scope.
+
+## §X CONTEXTS
+
+### ord - [Orders](apps/server/src/orders/SPEC.md)
+
+Orders decides whether a buyer can withdraw an order. Inventory owns stock reservations.
 ```
 
-For a large context, keep the shared model and rules in its file. Link each independent topic by responsibility, e.g. `[Cancellation](ord/cancellation.md)` from `specs/ord.md`. Place its terms, transitions, rules and events together. Give each fact one home. Use relative links and cite rule IDs across files.
+Keep the shared model in the context file. Link independent topics to the nearest owning module, e.g. `[Returns](returns/SPEC.md)`. For a single source file, a sibling like `returns.spec.md` works too. If a package format already owns `SPEC.md`, use a named sibling for the domain contract. Give each fact one home and use relative links and rule IDs elsewhere.
 
-## Example topic
-
-Use the applicable parts of the context block. Keep identifiers verbatim and use the repository's existing notation.
+## Example context excerpt
 
 ```md
-# Cancellation
+# Orders
 
 language:
 
-- **Cancellation** withdraws an accepted order before dispatch. A return follows dispatch.
+- **Order** — a buyer's commitment to purchase one or more items.
+- **Cancellation** withdraws the whole order before dispatch. A return follows dispatch.
+- **Line** — a product and quantity chosen by the buyer. Inventory reserves the combined quantity per product across lines.
 
 aggregates:
 
-- **Order** retains its order ID through cancellation. Its lines close with it.
+- **Order** (root, order ID) decides cancellation and dispatch (ord.V8, ord.V9, ord.V10).
+- **Line** (entity, line number within an Order) exists only with its Order.
+- **Quantity** (value object) is equal by count and unit.
 
 invariants:
 
