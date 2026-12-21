@@ -1,20 +1,16 @@
 # SPEC.md format
 
-Glyph encoding: dense, precise, greppable. What goes in each section is set by [SKILL.md](SKILL.md); this file sets only the shape.
+## Root
 
-## Sections
+- `## §G GOAL` — product intent and explicit non-goals.
+- `## §C CONSTRAINTS` — shared decisions, reasons and rejected alternatives.
+- `## §I INTERFACES` — external promises grouped by surface and dependent party. Large surfaces can link to `specs/interfaces/<surface>.md`.
+- `## §V INVARIANTS` — cross-cutting rules. Local rules belong to their context.
+- `## §X CONTEXTS` — one entry per bounded context with a unique, stable three-letter code.
 
-Fixed order, fixed headers. ⊥ rename, ⊥ reorder.
+## Contexts and topics
 
-- `## §G GOAL` — 1 line product intent. ? 1 line non-goals.
-- `## §C CONSTRAINTS` — locked decisions, cross-cutting.
-- `## §I INTERFACES` — external promises only. `### <surface>` groups (`http`, `webhooks`, …). ⊥ inventories.
-- `## §V INVARIANTS` — cross-cutting rules only. Context-local rules ! live in `§X`.
-- `## §X CONTEXTS` — one entry per bounded context, inline or linked.
-
-## Splitting a spec
-
-Keep the context code, name and ownership boundary in `§X`. For a separate context file, link the name and put the rest of the block in that file.
+Keep small contexts inline. When independent changes require reading unrelated material, keep the heading and ownership boundary in `§X` and link the name to the remaining context content.
 
 ```md
 ### ord - [Orders](specs/ord.md)
@@ -22,80 +18,38 @@ Keep the context code, name and ownership boundary in `§X`. For a separate cont
 purpose: owns order acceptance and cancellation. Payments owns settlement.
 ```
 
-- When a context itself spans independent topics, keep its shared model and rules in `specs/ord.md`. Link each topic by responsibility, e.g. `[Cancellation](ord/cancellation.md)`. Keep its terms, rules and events together.
-- A large `§I` can link each surface to `specs/interfaces/<surface>.md`.
-- Give each fact one home. Link across files with relative paths and cite rules by ID. Keep existing inline blocks until they need splitting.
-- On extraction, preserve IDs and update affected links and reader instructions in the same change.
+For a large context, keep the shared model and rules in its file. Link each independent topic by responsibility, e.g. `[Cancellation](ord/cancellation.md)` from `specs/ord.md`. Place its terms, transitions, rules and events together. Give each fact one home. Use relative links and cite rule IDs across files.
 
-## Glyphs
+## Example topic
 
-| glyph              | reads as          | example                                 |
-| ------------------ | ----------------- | --------------------------------------- |
-| `!`                | must              | `! prod`                                |
-| `⊥`                | must not / not    | `⊥ hand-written`                        |
-| `∀`                | for all           | `∀ SQL migration → …`                   |
-| `→`                | implies / becomes | `confirm one → siblings invalidated`    |
-| `⇒`                | therefore         | `4xx ⇒ retried forever`                 |
-| `?`                | optional / unsure | `deviceId ? (set once paired)`       |
-| `∧` `∨`            | and / or          | `header ∧ body secret`                  |
-| `≤` `==` `∈`       | compare / in set  | `status ∈ {active, archived}`           |
-| `w/`               | with              | `≤1 milestone w/ kind == "a_race"`      |
-| `cur` `prev` `nxt` | adjacent items    | `cur.startDate == prev.endDate`         |
+Use the applicable parts of the context block. Keep identifiers verbatim and use the repository's existing notation.
 
-⊥ emojis, ⊥ other decorative unicode.
-
-## Line shapes
-
-Decision (`§C`):
-
-```
-- <decision>. (why: <reason>). ⊥ <rejected alternative>.
-```
-
-Invariant (`§V`, `§X.invariants`):
-
-```
-V<n>: ∀ <subject> → <rule>. [<sub-rule>]. [(<reason>)].
-<ctx>.V<n>: ∀ <subject> → <rule>.
-```
-
-External promise (`§I`):
-
-```
-- <surface> → <promised behavior>. (why: <party that depends on it>).
-```
-
-## Context block (`§X`)
-
-`<ctx>` = unique 3-char code. Sub-headers in this order; omit an empty one (⊥ write `none`).
-
-```
-### <ctx> - <Context Name>
-
-purpose: <1-2 lines: what it owns and why it exists>. ⊥ owns <what it refuses>.
+```md
+# Cancellation
 
 language:
-- **Term**: <meaning>. _Avoid_: <words>.
+
+- **Cancellation** withdraws an accepted order before dispatch. A return follows dispatch.
 
 aggregates:
-- **Aggregate**: <1 line role>. ⊥ field lists.
-  - **Entity**: <1 line role>.
+
+- **Order** retains its order ID through cancellation. Its lines close with it.
 
 invariants:
-- <ctx>.V<n>: ∀ <subject> → <rule>.
+
+- ord.V8: A first cancellation succeeds if and only if the caller is the buyer and the order is still accepted at commit.
+- ord.V9: Cancellation marks the order cancelled and closes all lines atomically.
+- ord.V10: Of concurrent dispatch and cancellation, only the first commit succeeds.
+- ord.V11: A buyer retry after success returns the same result without another event.
+- ord.V12: Rejected cancellation leaves the order and lines unchanged.
 
 events:
-- `<ctx-prefix>.<event>` — <emit cause>. [consumed by <ctx> (<why>)].
+
+- `order.cancelled` — Orders publishes on committed cancellation. Inventory releases the reservation on receipt.
 ```
 
-## Ids
+## Rule IDs
 
-- Monotonic across all files in each id-space (`V`, `<ctx>.V`). ⊥ reuse after delete; gaps OK.
-- ⊥ renumber on insert. Append at section end.
-- A restructure (rule moves root → ctx) may renumber once; ! update every reference in the same commit.
-
-## Writing
-
-- One rule = one line. ⊥ prose paragraphs.
-- Identifiers, paths, event names in backticks, verbatim.
-- `?` for real uncertainty only, ⊥ for hedging.
+- Use `V<n>` globally and `<ctx>.V<n>` locally. Allocate above the last assigned number across all files of that scope. Never reuse retired IDs.
+- Keep one independently testable obligation per ID. When splitting a compound rule, retain its ID for the original guarantee and assign fresh IDs to the others.
+- Preserve IDs on file moves. When ownership changes the namespace, update the ID and all affected references together. Keep links and reader instructions current.
