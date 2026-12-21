@@ -10,7 +10,22 @@ Fixed order, fixed headers. ⊥ rename, ⊥ reorder.
 - `## §C CONSTRAINTS` — locked decisions, cross-cutting.
 - `## §I INTERFACES` — external promises only. `### <surface>` groups (`http`, `webhooks`, …). ⊥ inventories.
 - `## §V INVARIANTS` — cross-cutting rules only. Context-local rules ! live in `§X`.
-- `## §X CONTEXTS` — one block per bounded context.
+- `## §X CONTEXTS` — one entry per bounded context, inline or linked.
+
+## Splitting a spec
+
+Keep the context code, name and ownership boundary in `§X`. For a separate context file, link the name and put the rest of the block in that file.
+
+```md
+### ord - [Orders](specs/ord.md)
+
+purpose: owns order acceptance and cancellation. Payments owns settlement.
+```
+
+- When a context itself spans independent topics, keep its shared model and rules in `specs/ord.md`. Link each topic by responsibility, e.g. `[Cancellation](ord/cancellation.md)`. Keep its terms, rules and events together.
+- A large `§I` can link each surface to `specs/interfaces/<surface>.md`.
+- Give each fact one home. Link across files with relative paths and cite rules by ID. Keep existing inline blocks until they need splitting.
+- On extraction, preserve IDs and update affected links and reader instructions in the same change.
 
 ## Glyphs
 
@@ -75,7 +90,7 @@ events:
 
 ## Ids
 
-- Monotonic per id-space (`V`, `<ctx>.V`). ⊥ reuse after delete; gaps OK.
+- Monotonic across all files in each id-space (`V`, `<ctx>.V`). ⊥ reuse after delete; gaps OK.
 - ⊥ renumber on insert. Append at section end.
 - A restructure (rule moves root → ctx) may renumber once; ! update every reference in the same commit.
 

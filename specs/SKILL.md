@@ -39,15 +39,11 @@ For each line, ask: **can an agent recover this from the code in one grep or one
 - How-to steps and commands — skills and READMEs own them.
 - A rule a lint rule or type fully enforces — keep one line only when the reason matters, and name the enforcer: `(lint: clippy::<lint>)`.
 
-## Files
+## Scope
 
-- `SPEC.md` (repo root) — the one domain spec: sections `§G §C §I §V §X`, see [format.md](format.md).
-- A package `SPEC.md` is allowed only when the document **is** the product — a normative format that code and prompts conform to (for example a wire format in `packages/crates/<name>/SPEC.md`). It keeps its own prose shape. This contract applies to it only for **when to update**.
-- ⊥ new SPEC files per app or per context. A new context is a new `§X` block.
+Root `SPEC.md` holds shared intent and indexes bounded contexts. Before domain changes, apply `§C`, `§V`, affected `§I` promises and the relevant `§X` entries. Follow their links to the affected topics and referenced rules, including those owned by other contexts.
 
-## When to read
-
-Before you change domain code: read `§C`, `§V`, and the `§X` block of each context you touch. Read by section (`grep -n '^##\|^###' SPEC.md`), not the whole file.
+A package `SPEC.md` that defines a normative format keeps its own structure. Only the update criteria below apply to it.
 
 ## When to update
 
@@ -75,4 +71,4 @@ Stop. One of the two is wrong — do not pick silently.
 - Delete stale lines. A stale line is worse than a missing line: agents obey it.
 - Before you add a line, apply **the one test**. Before you add a block, look for a line to delete.
 - Follow [format.md](format.md): fixed sections, glyphs, one rule per line, stable ids. Words follow Simplified Technical English.
-- Budget: root SPEC.md ≤ ~250 lines; one `§X` block ≤ ~40 lines. Over budget → prune before you add.
+- Keep small contexts inline. Extract independently useful topics per [format.md](format.md) when unrelated changes require reading the same large block.
