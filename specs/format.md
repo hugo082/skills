@@ -6,11 +6,13 @@
 - `## §C CONSTRAINTS` — shared decisions, reasons and rejected alternatives.
 - `## §I INTERFACES` — external promises grouped by surface and dependent party. Cite context rules by ID.
 - `## §V INVARIANTS` — cross-cutting rules. Local rules belong to their context.
-- `## §X CONTEXTS` — one entry per bounded context with a unique, stable three-letter code.
+- `## §X CONTEXTS` — direct child contexts. Give each context a stable three-letter code unique across the repository.
 
 ## Bounded contexts
 
-Link each context in `§X` directly to its `SPEC.md`. Apps sharing a model share its spec. Keep the model inline in `§X` if it has no dedicated directory or the repository itself is the bounded context.
+Use `§X` at the root and in any context with children. Each entry states the child’s responsibility and links to its local spec relative to the parent. Keep a child inline if it lacks a dedicated directory. A single-context repository can use just the root file.
+
+A child context owns a distinct model and decisions. Modules sharing the parent’s model use headings in the same file, even when they have their own domain directories. Dependencies between contexts use rule IDs and links outside the hierarchy.
 
 ```md
 ## §G GOAL
@@ -24,7 +26,7 @@ Buyers need to withdraw purchases before dispatch so warehouses can release rese
 Orders decides whether a buyer can withdraw an order. Inventory owns stock reservations.
 ```
 
-Within a large context, group rules and events under headings such as `## Cancellation` and `## Returns`. Cite them with section links. A new local spec requires a distinct bounded context with its own model and decision authority.
+In this example, Orders owns cancellation. Its child Returns owns the separate model for accepting returned goods. Only Orders links to Returns in its context map.
 
 ## Example context excerpt
 
@@ -54,6 +56,12 @@ Within a large context, group rules and events under headings such as `## Cancel
 ### Events
 
 - `order.cancelled` — Orders publishes on committed cancellation. Inventory releases the reservation on receipt.
+
+## §X CONTEXTS
+
+### rtn - [Returns](returns/SPEC.md)
+
+Returns decides eligibility and inspection outcomes for dispatched goods.
 ```
 
 ## Rule IDs
