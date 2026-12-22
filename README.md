@@ -11,6 +11,7 @@ vp dlx skills add https://github.com/hugo082/skills
 # Or
 vp dlx skills add https://github.com/hugo082/skills --skill domain-driven-design
 vp dlx skills add https://github.com/hugo082/skills --skill domain-driven-design-for-typescript
+vp dlx skills add https://github.com/hugo082/skills --skill specs
 vp dlx skills add https://github.com/hugo082/skills --skill prd
 vp dlx skills add https://github.com/hugo082/skills --skill research-questions
 vp dlx skills add https://github.com/hugo082/skills --skill research
@@ -57,6 +58,7 @@ The script prints `overlay: <file>` followed by the contents, or `overlay: none 
 
 - [`domain-driven-design`](./domain-driven-design/) — foundations and practical patterns for applying DDD in real systems.
 - [`domain-driven-design-for-typescript`](./domain-driven-design-for-typescript/) — opinionated, functional-first DDD implementation structure for modern TypeScript (ESM), dependency-agnostic, and class-free.
+- [`specs`](./specs/) — define domain models, invariants and external promises in `SPEC.md` and linked context files.
 - [`prd`](./prd/) — templates and guidelines for writing Product Requirements Documents.
 - [`research-questions`](./research-questions/) — turn a feature request into objective questions about how the current system works.
 - [`research`](./research/) — document how the current system works, answering research questions without knowledge of the planned change.
